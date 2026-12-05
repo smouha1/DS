@@ -1,0 +1,229 @@
+
+/* ============================================================================
+   updater.ts — TypeScript Core: IndexedDB 2.0 + Web Worker Catalog Pipeline
+   ------------------------------------------------------------------------
+   Offloads raw products.json parsing, normalization, and O(1) index creation
+   directly to the dedicated Web Worker (`search.parseAndBuildInWorker`) so
+   even a cold 42,000-product network import never blocks the main UI thread.
+   ============================================================================ */
+
+import * as db from './indexeddb.js';
+import * as search from './search.js';
+import * as barcode from './barcode.js';
+import { recordDiagnostic } from './utils.js';
+const VERSION_URL = 'data/version.json';
+const PRODUCTS_URL = 'data/products.json';
+function withTimeout(promise, ms, label) {
+  let t;
+  const timeout = new Promise((_, reject) => {
+    t = setTimeout(() => reject(new Error((label || 'op') + ' timeout after ' + ms + 'ms')), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(t));
+}
+let lastVersionInfo = null;
+export function getLastVersionInfo() {
+  return lastVersionInfo;
+}
+function normalizeRawRow(row, idx) {
+  if (Array.isArray(row)) {
+    const name = String(row[0] || 'Unnamed product');
+    const sku = String(row[1] ?? '');
+    const barcodes = barcode.parse(row[2]);
+    const last6 = [...new Set(barcodes.filter((b) => b.length >= 6).map((b) => b.slice(-6)))];
+    const image = barcode.imageUrlFromBarcodes(barcodes);
+    return {
+      id: idx,
+      sku,
+      name,
+      barcodes,
+      image,
+      last6
+    };
+  }
+  const obj = row || {};
+  const name = String(obj.name ?? obj.n ?? 'Unnamed product');
+  const sku = String(obj.sku ?? obj.s ?? '');
+  const barcodeRaw = obj.barcode ?? obj.barcodes ?? obj.b;
+  const barcodes = barcode.parse(barcodeRaw);
+  const last6 = [...new Set(barcodes.filter((b) => b.length >= 6).map((b) => b.slice(-6)))];
+  const image = barcode.imageUrlFromBarcodes(barcodes) || obj.image || '';
+  return {
+    id: idx,
+    sku,
+    name,
+    barcodes,
+    image,
+    last6
+  };
+}
+async function fetchText(url) {
+  const res = await fetch(url, {
+    cache: 'no-store'
+  });
+  if (!res.ok) throw new Error(url + ' HTTP ' + res.status);
+  return await res.text();
+}
+async function fetchJson(url) {
+  const text = await fetchText(url);
+  return {
+    text,
+    json: JSON.parse(text)
+  };
+}
+function fillImagesFromBarcodes() {
+  try {
+    if (typeof search.applyBarcodeImages === 'function') {
+      return search.applyBarcodeImages();
+    }
+  } catch (e) {
+    console.warn('[updater] barcode image fill failed:', e);
+  }
+  return 0;
+}
+async function fetchAndImportProducts() {
+  const rawText = await fetchText(PRODUCTS_URL);
+  // 1) Fast path: parse + normalize + index inside the dedicated Web Worker off the main thread
+  try {
+    if (typeof search.parseAndNormalizeInWorker === 'function') {
+      const workerRecords = await search.parseAndNormalizeInWorker(rawText);
+      if (Array.isArray(workerRecords) && workerRecords.length > 0) {
+        return workerRecords;
+      }
+    }
+  } catch (e) {
+
+    /* Fallback to main-thread parse + worker/chunked buildAsync */}
+  const parsed = JSON.parse(rawText);
+  const raw = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.products) ? parsed.products : [];
+  const records = raw.map((r, i) => normalizeRawRow(r, i));
+  await search.buildAsync(records);
+  try {
+    fillImagesFromBarcodes();
+  } catch (e) {}
+  return records;
+}
+export async function backgroundRefresh(remoteVersion) {
+  try {
+    const t0 = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+    const records = await withTimeout(fetchAndImportProducts(), 60000, 'network.import');
+    await db.replaceAllProducts(records);
+    await db.setMeta('versionInfo', remoteVersion || lastVersionInfo);
+    lastVersionInfo = remoteVersion || lastVersionInfo;
+    const ms = (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) - t0;
+    try {
+      window.dispatchEvent(new CustomEvent('smouha:db-updated', {
+        detail: {
+          count: records.length,
+          ms: Math.round(ms),
+          source: 'network-bg'
+        }
+      }));
+    } catch (e) {}
+    return records.length;
+  } catch (e) {
+    recordDiagnostic('updater:bg-refresh', e);
+    console.warn('[updater] background refresh failed:', e);
+    try {
+      const errMsg = e instanceof Error ? e.message : 'Catalog background update failed';
+      window.dispatchEvent(new CustomEvent('smouha:db-update-failed', {
+        detail: {
+          message: errMsg
+        }
+      }));
+    } catch (err) {}
+    return 0;
+  }
+}
+export async function loadInitial() {
+  const versionPromise = fetchJson(VERSION_URL).then(({
+    json
+  }) => {
+    lastVersionInfo = json;
+    return json;
+  }).catch(() => null);
+  try {
+    const cachedCount = await withTimeout(db.countProducts(), 4000, 'idb.count');
+    if (cachedCount > 0) {
+      const storedVersion = await withTimeout(db.getMeta('versionInfo'), 3000, 'idb.meta');
+      const records = await withTimeout(db.getAllProducts(), 8000, 'idb.getAll');
+      const t0 = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+      await search.buildAsync(records);
+      const indexMs = Math.round((typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) - t0);
+      try {
+        window.__smouhaIndexMs = indexMs;
+      } catch (e) {}
+      const remoteVersion = await versionPromise;
+      if (!lastVersionInfo) lastVersionInfo = remoteVersion || storedVersion;
+      const buildMatches = !remoteVersion || storedVersion && storedVersion.build === remoteVersion.build;
+      const countMatches = !remoteVersion || !remoteVersion.products || cachedCount === Number(remoteVersion.products);
+      if (buildMatches && countMatches) {
+        return {
+          source: 'indexeddb',
+          count: records.length,
+          updated: false,
+          indexMs
+        };
+      }
+      backgroundRefresh(remoteVersion).catch(() => {});
+      return {
+        source: 'indexeddb',
+        count: records.length,
+        updated: false,
+        backgroundRefresh: true,
+        indexMs
+      };
+    }
+  } catch (e) {
+    recordDiagnostic('updater:idb-fallback', e);
+    console.warn('[updater] IndexedDB unavailable, falling back to products.json:', e);
+  }
+  try {
+    const remoteVersion = await versionPromise;
+    const t0 = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+    const records = await fetchAndImportProducts();
+    const indexMs = Math.round((typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now()) - t0);
+    try {
+      window.__smouhaIndexMs = indexMs;
+    } catch (e) {}
+    try {
+      await db.replaceAllProducts(records);
+      await db.setMeta('versionInfo', remoteVersion || lastVersionInfo);
+    } catch (e) {
+      recordDiagnostic('updater:idb-persist', e);
+      console.warn('[updater] Could not persist products to IndexedDB:', e);
+    }
+    return {
+      source: 'network',
+      count: records.length,
+      updated: true,
+      indexMs
+    };
+  } catch (e) {
+    recordDiagnostic('updater:load-failed', e);
+    console.error('[updater] Could not load product data from IndexedDB or products.json:', e);
+    search.build([]);
+    return {
+      source: 'none',
+      count: 0,
+      error: e
+    };
+  }
+}
+export async function forceUpdate() {
+  const records = await fetchAndImportProducts();
+  try {
+    const {
+      json
+    } = await fetchJson(VERSION_URL);
+    lastVersionInfo = json;
+    await db.replaceAllProducts(records);
+    await db.setMeta('versionInfo', json);
+  } catch (e) {
+    await db.replaceAllProducts(records).catch(() => {});
+  }
+  return records.length;
+}
+export async function clearAndRebuild() {
+  await db.deleteDatabase().catch(() => {});
+  return loadInitial();
+}

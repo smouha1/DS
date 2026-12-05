@@ -1,0 +1,7 @@
+DMart Bridge v1.6.0 — SW Keep-Alive
+
+1) chrome://extensions → Developer mode
+2) Reload the extension (do NOT need to remove it)
+3) Open portal.talabat.com → login → Inventory once
+4) Optional: keep Smouha Pick tab open for strongest keep-alive
+5) Popup → check version 1.6.0 and Keep-alive age

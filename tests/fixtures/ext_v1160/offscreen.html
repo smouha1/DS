@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>DMart Bridge SW Keep-Alive</title>
+</head>
+<body>
+  <!--
+    Offscreen Document — runs in the extension process, invisible to the user.
+    Purpose: hold a long-lived runtime port + periodic pings so the MV3
+    service worker is woken / kept warm. No UI, no network to DMart, no secrets.
+  -->
+  <script src="offscreen.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "version": "4.9.0",
+  "build": 212,
+  "updatedAt": "2026-12-05T15:00:00Z",
+  "releaseDate": "2026-12-05",
+  "cacheName": "smouha-pick-shell-v4.9.0-b212",
+  "codename": "Cool-Neutral-Favorites-W2W-Parity",
+  "notes": "Smouha Pick 4.9.0 (Build 212): Full Favorites Engine (live stock badges, 1-click remove, mobile open state, 4-side borders, pre-catalog fallback), Complete W2W Status-Bucket Engine & HAR Offline Snapshot, 100% Cool-Premium-UI CSS Specificity Parity, and Zero-Stale-Cache Architecture paired with DMart Bridge v1.18.0.",
+  "products": 42852
+}

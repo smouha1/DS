@@ -1,0 +1,1869 @@
+/* ============================================================================
+
+   Smouha Pick 4.5 — Single-Owner Stylesheet (src/styles/dmart-live.css)
+
+   ============================================================================ */
+
+.panel-list::-webkit-scrollbar,
+.modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panel-list::-webkit-scrollbar-thumb,
+.modal-body::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 10px;
+}
+
+.panel {
+  overflow: hidden;
+  background: var(--sp-surface-1);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--sp-border-1);
+  border-radius: 20px;
+  box-shadow: var(--sp-shadow-card);
+}
+
+.state-panel {
+  text-align: center;
+  padding: 36px 24px;
+  animation: cardIn 180ms ease-out;
+  background: var(--sp-surface-1);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--sp-border-1);
+  border-radius: 20px;
+  box-shadow: var(--sp-shadow-card);
+}
+
+.dmart-live-card {
+  width: 100%;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--sp-surface-1);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--sp-border-1);
+  border-radius: 22px;
+  box-shadow: var(--sp-shadow-card);
+  padding: 16px;
+  gap: 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+.state-panel-premium {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 20px 32px;
+  min-height: 180px;
+  gap: 8px;
+}
+
+.state-panel-premium .state-title {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text);
+  letter-spacing: -.01em;
+}
+
+.state-panel-premium .state-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  max-width: 280px;
+  line-height: 1.45;
+}
+
+.panel-empty {
+  padding: 24px 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.panel-list .panel-empty {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.dmart-live-value {
+  font-size: 14px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: #1b1d21;
+  text-align: right;
+  letter-spacing: -.01em;
+}
+
+.icon-btn svg {
+  stroke-width: var(--icon-sw);
+  width: 14px;
+  height: 14px;
+}
+
+.panel-header svg {
+  stroke-width: var(--icon-sw);
+}
+
+.panel-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  min-width: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: 56px;
+  border-radius: 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--sp-border-1);
+  background: var(--sp-surface-2);
+  border-bottom: 1px solid var(--sp-border-1);
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.panel-item:active {
+  transform: scale(.98);
+}
+
+.dmart-check-btn:active {
+  transform: scale(0.98);
+}
+
+.dmart-live-available {
+  font-size: 15px;
+  color: #16a34a;
+  font-weight: 800;
+}
+
+.dmart-live-available-row .dmart-live-available {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--sp-success);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.dmart-live-available-row .dmart-live-value {
+  font-size: 15px;
+  font-weight: 750;
+}
+
+[data-theme="dark"] .panel,
+[data-theme="dark"] .state-panel {
+  background: var(--sp-surface-1);
+  border-color: var(--sp-border-1);
+}
+
+.panel-thumb {
+  content-visibility: auto;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #FFFFFF;
+  border: 1px solid var(--sp-border-1);
+  flex-shrink: 0;
+}
+
+.state-panel .state-icon {
+  opacity: 0.35;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 8px;
+}
+
+.performance-mode .dmart-live-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  transition: none;
+}
+
+html.is-offline .dmart-live-card,
+html.is-offline .dmart-adjust-panel {
+  opacity: .55;
+}
+
+.dmart-check-btn {
+  flex: 1;
+  padding: 9px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--sp-brand);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  border: none;
+  box-shadow: var(--sp-shadow-orange);
+  text-decoration: none;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.dmart-check-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.panels-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--sp-border-1);
+  padding: 12px 16px;
+}
+
+.panel-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--sp-text-3);
+}
+
+.panel-header h3 svg {
+  width: 17px;
+  height: 17px;
+  padding: 5px;
+  box-sizing: content-box;
+  stroke-width: 1.75;
+  background: var(--sp-accent-soft);
+  color: var(--sp-brand);
+  border-radius: 8px;
+}
+
+.panel-clear {
+  font-size: 12px;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.panel-clear:hover {
+  color: var(--danger);
+}
+
+.panel-list {
+  max-height: 220px;
+  overflow-y: auto;
+  contain: layout paint style;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px 12px;
+}
+
+.panel-item:hover {
+  background: var(--sp-surface-1);
+  border-color: var(--sp-border-2);
+  transform: translateY(-1px);
+}
+
+.dmart-live-card.is-loading .dmart-live-value {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.dmart-live-card.is-loading .dmart-live-title::after {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 10px;
+  vertical-align: -3px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255,107,0,.22);
+  border-top-color: #FF6B00;
+  border-right-color: #FFB067;
+  box-shadow: 0 0 0 3px rgba(255,107,0,.08);
+  animation: dmartLiveSpin .65s linear infinite;
+  opacity: 1;
+}
+
+.dmart-live-card.is-error .dmart-live-value {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .dmart-live-card.is-ready .dmart-live-value,
+[data-theme="dark"] .dmart-live-available {
+  color: #5ddea0;
+}
+
+.dmart-live-status {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.dmart-live-reserved,
+.dmart-live-price {
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--sp-text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.dmart-check-btn-inline {
+  flex: 0 0 auto;
+  flex-grow: 0;
+  flex-shrink: 0;
+  align-self: stretch;
+  max-width: 100%;
+  height: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  margin: 2px 0 0 0;
+  padding: 0 14px;
+  box-sizing: border-box;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  transform: none;
+  overflow: hidden;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--sp-brand);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  border: none;
+  box-shadow: var(--sp-shadow-orange);
+  text-decoration: none;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.dmart-live-card .dmart-check-btn-inline,
+.dmart-live-card a.dmart-check-btn.dmart-check-btn-inline,
+.dmart-live-v2 .dmart-check-btn-inline,
+a.dmart-check-btn.dmart-check-btn-inline {
+  flex: 0 0 auto;
+  flex-grow: 0;
+  flex-shrink: 0;
+  align-self: stretch;
+  max-width: 100%;
+  height: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  margin: 2px 0 0 0;
+  padding: 0 14px;
+  box-sizing: border-box;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  transform: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.performance-mode .state-panel {
+  box-shadow: none;
+  transition: none;
+}
+
+html.hide-dmart-live .dmart-live-card,
+.dmart-live-v3 .dmart-live-free-pill[hidden],
+.dmart-live-v3.is-loading .dmart-live-title::after,
+.dmart-live-adj-flight-badge[hidden],
+.dmart-live-delta-floater[hidden] {
+  display: none;
+}
+
+.panel-text,
+.recent-rail-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.panel-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: block;
+}
+
+.panel-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.dmart-live-available-row .dmart-live-label {
+  color: #E85D00;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+[data-theme="dark"] .dmart-live-available-row {
+  background: var(--sp-surface-2);
+  border-color: var(--sp-border-1);
+}
+
+.dmart-live-reserved-row .dmart-live-label,
+.dmart-live-price-row .dmart-live-label {
+  color: #111;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+[data-theme="dark"] .dmart-live-reserved-row .dmart-live-label,
+[data-theme="dark"] .dmart-live-price-row .dmart-live-label {
+  color: #f2f5f7;
+}
+
+.dmart-adjust-panel {
+  background: var(--sp-surface-2);
+  border: 1px solid var(--sp-border-1);
+  border-radius: 14px;
+  padding: 12px;
+  margin: 0;
+  box-shadow: none;
+}
+
+[data-theme="dark"] .dmart-adjust-panel {
+  background: var(--sp-surface-2);
+  border-color: var(--sp-border-1);
+}
+
+.dmart-adjust-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.dmart-adjust-title-text {
+  color: var(--sp-text-3);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dmart-adjust-title-hint {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.dmart-adjust-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.dmart-adjust-btn {
+  color: #0f172a;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid var(--sp-border-2);
+  background: var(--sp-surface-1);
+  box-shadow: var(--sp-shadow-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.dmart-adjust-btn svg {
+  display: block;
+}
+
+[data-theme="dark"] .dmart-adjust-btn {
+  color: #f1f5f9;
+}
+
+.dmart-adjust-btn:hover {
+  transform: scale(1.05);
+  box-shadow: var(--sp-shadow-sm);
+}
+
+.dmart-adjust-btn:active {
+  transform: scale(0.94);
+}
+
+.dmart-adjust-minus {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.35);
+  background: #FEF2F2;
+}
+
+.dmart-adjust-minus:hover {
+  background: #FEE2E2;
+}
+
+.dmart-adjust-plus {
+  color: #059669;
+  border-color: rgba(5, 150, 105, 0.35);
+  background: #ECFDF5;
+}
+
+.dmart-adjust-plus:hover {
+  background: #D1FAE5;
+}
+
+[data-theme="dark"] .dmart-adjust-minus {
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+[data-theme="dark"] .dmart-adjust-plus {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.dmart-adjust-qty-wrap {
+  min-width: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dmart-adjust-qty {
+  font-variant-numeric: tabular-nums;
+  padding: 0 6px;
+  outline: none;
+  -moz-appearance: textfield;
+  width: 72px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1.5px solid var(--sp-border-2);
+  background: var(--sp-surface-1);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--sp-text-1);
+  box-shadow: none;
+  text-align: center;
+}
+
+.dmart-adjust-qty::-webkit-outer-spin-button,
+.dmart-adjust-qty::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.dmart-adjust-qty:focus {
+  border-color: var(--sp-accent);
+  box-shadow: var(--sp-focus-ring);
+  outline: none;
+}
+
+.dmart-adjust-msg {
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.dmart-adjust-msg.is-ok {
+  color: #059669;
+}
+
+.dmart-adjust-msg.is-err {
+  color: #dc2626;
+}
+
+.dmart-adjust-panel.is-busy {
+  opacity: .65;
+  pointer-events: none;
+}
+
+.dmart-live-card.dmart-card-shake {
+  animation: dmartShake .65s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.dmart-live-available-row {
+  transition: opacity .2s linear;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  margin: 0;
+  border-radius: 16px;
+  background: var(--sp-surface-2);
+  border: 1px solid var(--sp-border-1);
+  box-shadow: none;
+}
+
+.dmart-adjust-qty.is-shake {
+  animation: dmartQtyShake .45s ease;
+}
+
+.dmart-live-reserved-row,
+.dmart-live-price-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--sp-surface-2);
+  border: 1px solid var(--sp-border-1);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .dmart-live-reserved-row,
+[data-theme="dark"] .dmart-live-price-row {
+  background: var(--sp-surface-2);
+  border-color: var(--sp-border-1);
+}
+
+.dmart-live-card::before,
+.dmart-live-card::after {
+  box-shadow: none;
+}
+
+[data-theme="dark"] .dmart-live-card {
+  background: var(--sp-surface-1);
+  border-color: var(--sp-border-1);
+  box-shadow: var(--sp-shadow-card);
+}
+
+.dmart-live-title {
+  font-size: 11px;
+  letter-spacing: .12em;
+  opacity: .9;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #FF6B00;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,107,0,.2);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.dmart-live-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #5b6570;
+}
+
+[data-theme="dark"] .dmart-live-label {
+  color: #9aa7b2;
+}
+
+[data-theme="dark"] .dmart-live-value {
+  color: #eef0f2;
+}
+
+.dmart-live-card.is-ready .dmart-live-available {
+  color: #16a34a;
+  font-weight: 800;
+}
+
+.recent-rail-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--sp-border-1);
+}
+
+.recent-rail-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sp-text-3);
+}
+
+.recent-rail-thumb {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #FFFFFF;
+  border: 1px solid var(--sp-border-1);
+  flex-shrink: 0;
+}
+
+.recent-rail-name {
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+.recent-rail-meta {
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-muted, #64748b);
+  font-family: var(--sp-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+.recent-rail-live {
+  font-size: 8px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #c2410c;
+  background: rgba(255, 107, 0, 0.12);
+  border-radius: 999px;
+  padding: 0 4px;
+  margin-left: 4px;
+}
+
+.recent-rail-qty {
+  flex: 0 0 auto;
+  min-width: 1.9em;
+  padding: 3px 6px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.recent-rail-qty.is-positive {
+  color: #0d7a3f;
+  background: rgba(22, 163, 74, 0.12);
+}
+
+.recent-rail-qty.is-zero {
+  color: #9a3412;
+  background: rgba(249, 115, 22, 0.12);
+}
+
+.recent-rail-qty.is-unknown {
+  color: #64748b;
+  background: rgba(100, 116, 139, 0.1);
+}
+
+.recent-rail-empty {
+  font-size: 11px;
+  color: var(--text-muted, #64748b);
+  text-align: center;
+  padding: 12px 4px;
+}
+
+.dmart-live-v2 .dmart-live-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dmart-live-v2 .dmart-live-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted, #64748b);
+}
+
+.dmart-live-v2.is-ready .dmart-live-head-dot {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16,185,129,0.25);
+}
+
+.dmart-live-v2.is-loading .dmart-live-head-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245,158,11,0.25);
+}
+
+.dmart-live-v2.is-error .dmart-live-head-dot {
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239,68,68,0.25);
+}
+
+.dmart-live-v2 .dmart-live-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(22, 163, 74, 0.08);
+  border: 1px solid rgba(22, 163, 74, 0.16);
+}
+
+.dmart-live-v2 .dmart-live-secondary {
+  grid-template-columns: 1fr 1fr;
+}
+
+.dmart-live-v2 .dmart-live-sec {
+  flex-direction: column;
+}
+
+.dmart-adjust-msg.is-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  background: transparent;
+  border: none;
+}
+
+.dmart-check-btn-inline:active {
+  transform: scale(0.98);
+}
+
+.dmart-live-card.dmart-live-v2 {
+  display: flex;
+  flex-direction: column;
+  background: var(--sp-surface-1);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--sp-border-1);
+  border-radius: 22px;
+  box-shadow: var(--sp-shadow-card);
+  padding: 16px;
+  gap: 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+.dmart-live-card.dmart-live-v2 > .dmart-check-btn-inline,
+.dmart-live-card.dmart-live-v2 > a.dmart-check-btn {
+  flex: 0 0 46px;
+  order: 20;
+}
+
+.dmart-live-card.dmart-live-v2 > .dmart-adjust-panel,
+.dmart-live-card.dmart-live-v2 > .dmart-live-status {
+  flex: 0 0 auto;
+}
+
+html.recent-beside-barcode .recent-rail-name,
+html.recent-beside-barcode .recent-rail-item .panel-name {
+  font-weight: 650;
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+  color: var(--sp-text-1);
+}
+
+html.recent-beside-barcode .recent-rail-sku,
+html.recent-beside-barcode .recent-rail-meta {
+  font-weight: 450;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.dmart-live-card.dmart-live-v3 {
+  box-sizing: border-box;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--sp-surface-1);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--sp-border-1);
+  border-radius: 22px;
+  box-shadow: var(--sp-shadow-card);
+  padding: 16px;
+  gap: 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+.dmart-live-card.dmart-live-v3.is-ready {
+  border-color: rgba(5, 150, 105, 0.35);
+}
+
+.dmart-live-card.dmart-live-v3.has-reserved {
+  border-color: rgba(217, 119, 6, 0.4);
+}
+
+.dmart-live-card.dmart-live-v3.is-all-reserved,
+.dmart-live-card.dmart-live-v3.is-error {
+  border-color: rgba(220, 38, 38, 0.35);
+}
+
+[data-theme="dark"] .dmart-live-card.dmart-live-v3 {
+  background: var(--sp-surface-1);
+  border-color: var(--sp-border-1);
+  box-shadow: var(--sp-shadow-card);
+}
+
+[data-theme="dark"] .dmart-live-v3 .dmart-live-head {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.dmart-live-v3 .dmart-live-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dmart-live-v3 .dmart-live-head-dot {
+  flex-shrink: 0;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dmart-live-v3.is-ready .dmart-live-head-dot {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16,185,129,0.25);
+}
+
+.dmart-live-v3.is-loading .dmart-live-head-dot {
+  animation: dmartDotPulse 1s ease-in-out infinite;
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245,158,11,0.25);
+}
+
+.dmart-live-v3.is-error .dmart-live-head-dot {
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239,68,68,0.25);
+}
+
+.dmart-live-v3 .dmart-live-free-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dmart-live-v3 .dmart-live-free-pill.is-partial {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #f59e0b;
+}
+
+.dmart-live-v3 .dmart-live-free-pill.is-locked {
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #f43f5e;
+}
+
+[data-theme="dark"] .dmart-live-v3 .dmart-live-free-pill.is-partial {
+  background: rgba(245, 158, 11, 0.20);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+[data-theme="dark"] .dmart-live-v3 .dmart-live-free-pill.is-locked {
+  background: rgba(225, 29, 72, 0.22);
+  color: #fecdd3;
+  border-color: rgba(251, 113, 133, 0.45);
+}
+
+.dmart-live-v3 .dmart-live-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  margin: 0;
+  border-radius: 16px;
+  background: var(--sp-surface-2);
+  border: 1px solid var(--sp-border-1);
+  box-shadow: none;
+}
+
+.dmart-live-v3 .dmart-live-hero-top {
+  gap: 6px;
+}
+
+.dmart-live-v3 .dmart-sec-ic {
+  width: 11.5px;
+  height: 11.5px;
+  opacity: 0.82;
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+.dmart-live-v3 .dmart-live-reserved-row.is-active-reserved .dmart-live-label,
+.dmart-live-v3 .dmart-live-reserved-row.is-active-reserved .dmart-sec-ic {
+  color: #b45309;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .dmart-live-v3 .dmart-live-reserved-row.is-active-reserved .dmart-live-label,
+[data-theme="dark"] .dmart-live-v3 .dmart-live-reserved-row.is-active-reserved .dmart-sec-ic {
+  color: #fbbf24;
+}
+
+.dmart-live-v3 .dmart-live-reserved-row.is-all-locked .dmart-live-label,
+.dmart-live-v3 .dmart-live-reserved-row.is-all-locked .dmart-sec-ic {
+  color: #be123c;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .dmart-live-v3 .dmart-live-reserved-row.is-all-locked .dmart-live-label,
+[data-theme="dark"] .dmart-live-v3 .dmart-live-reserved-row.is-all-locked .dmart-sec-ic {
+  color: #fda4af;
+}
+
+.dmart-live-v3.is-loading .dmart-live-value {
+  color: transparent;
+  position: relative;
+  overflow: hidden;
+  border-radius: 5px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.16) 25%, rgba(148, 163, 184, 0.30) 50%, rgba(148, 163, 184, 0.16) 75%);
+  background-size: 200% 100%;
+  animation: dmart-skel-shine 1.2s ease-in-out infinite;
+  user-select: none;
+}
+
+[data-theme="dark"] .dmart-live-v3 .dmart-adjust-title-hint {
+  background: rgba(255, 107, 0, 0.18);
+  border-color: rgba(251, 146, 60, 0.35);
+  color: #fdba74;
+}
+
+.dmart-live-v3 .dmart-adjust-btn {
+  min-height: 36px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.dmart-live-v3 .dmart-adjust-msg:not([hidden]) {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.dmart-live-v3 .dmart-adjust-msg.is-err {
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #be123c;
+}
+
+[data-theme="dark"] .dmart-live-v3 .dmart-adjust-msg.is-err {
+  background: rgba(225, 29, 72, 0.18);
+  border-color: rgba(251, 113, 133, 0.35);
+  color: #fda4af;
+}
+
+.dmart-live-v3 .dmart-adjust-msg.is-ok {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+[data-theme="dark"] .dmart-live-v3 .dmart-adjust-msg.is-ok {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+.dmart-live-v3 .dmart-check-btn-inline {
+  height: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  margin-top: 2px;
+}
+
+.dmart-live-v3 .dmart-check-ext-ic {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.recent-rail-item {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  min-height: 56px;
+  border-radius: 14px;
+  background: var(--sp-surface-2);
+  border: 1px solid var(--sp-border-1);
+  box-shadow: var(--sp-shadow-xs);
+  margin: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+}
+
+.recent-rail-item:hover {
+  background: var(--sp-surface-1);
+  border-color: var(--sp-border-2);
+  box-shadow: var(--sp-shadow-sm);
+  transform: translateY(-1px);
+}
+
+.dmart-live-v3 .dmart-live-head {
+  gap: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0 12px;
+  margin: 0;
+  border-bottom: 1px solid var(--sp-border-1);
+}
+
+.dmart-live-v3 .dmart-live-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sp-brand);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.dmart-live-v3 .dmart-live-available-row {
+  position: relative;
+}
+
+.dmart-live-v3 .dmart-live-hero .dmart-live-available {
+  font-family: var(--sp-font-mono);
+  color: var(--sp-success);
+}
+
+[data-theme="dark"] .dmart-live-v3 .dmart-live-hero {
+  background: var(--sp-surface-2);
+  border-color: var(--sp-border-1);
+}
+
+.dmart-live-v3 .dmart-live-secondary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dmart-live-v3 .dmart-live-sec {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--sp-surface-2);
+  border: 1px solid var(--sp-border-1);
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.dmart-live-v3 .dmart-live-sec .dmart-live-label {
+  line-height: 1.2;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-text-3);
+}
+
+.dmart-live-v3 .dmart-live-sec .dmart-live-value {
+  line-height: 1.22;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--sp-text-1);
+  text-align: left;
+  font-family: var(--sp-font-mono);
+}
+
+.dmart-live-v3 .dmart-live-reserved-row.is-active-reserved .dmart-live-value {
+  color: var(--sp-amber-deep);
+}
+
+.dmart-live-v3 .dmart-adjust-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dmart-live-v3 .dmart-adjust-title {
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dmart-live-v3 .dmart-adjust-title-hint {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(255, 90, 0, 0.1);
+  border: 1px solid #fed7aa;
+  color: var(--sp-brand-deep);
+  font-family: var(--sp-font-mono);
+}
+
+.dmart-live-v3 .dmart-adjust-row {
+  gap: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.dmart-live-v3 .dmart-adjust-minus {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  color: #dc2626;
+  border: 1.5px solid rgba(220, 38, 38, 0.35);
+  background: #FEF2F2;
+  box-shadow: var(--sp-shadow-xs);
+}
+
+.dmart-live-v3 .dmart-adjust-plus {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  color: #059669;
+  border: 1.5px solid rgba(5, 150, 105, 0.35);
+  background: #ECFDF5;
+  box-shadow: var(--sp-shadow-xs);
+}
+
+.dmart-live-v3 .dmart-adjust-minus:hover,
+.dmart-live-v3 .dmart-adjust-plus:hover {
+  transform: scale(1.05);
+  box-shadow: var(--sp-shadow-sm);
+}
+
+.dmart-live-v3 .dmart-adjust-minus:active,
+.dmart-live-v3 .dmart-adjust-plus:active {
+  transform: scale(0.94);
+}
+
+.dmart-live-v3 .dmart-adjust-qty-wrap {
+  flex: 1;
+}
+
+.dmart-live-v3 .dmart-adjust-qty {
+  width: 72px;
+  height: 42px;
+  min-height: 42px;
+  border-radius: 12px;
+  border: 1.5px solid var(--sp-border-2);
+  background: var(--sp-surface-1);
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--sp-text-1);
+  text-align: center;
+  font-family: var(--sp-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+.dmart-live-v3 a.dmart-check-btn,
+.dmart-live-v3 a.dmart-check-btn-inline {
+  height: 46px;
+  min-height: 46px;
+  border-radius: 14px;
+  background: var(--sp-brand);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: var(--sp-shadow-orange);
+  letter-spacing: -0.01em;
+}
+
+.dmart-live-v3 a.dmart-check-btn:hover {
+  background: var(--sp-brand-hover);
+  transform: translateY(-1px);
+}
+
+html.recent-beside-barcode .recent-rail-list {
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+.dmart-live-card.is-adjusting-skeleton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.15) 20%,
+    rgba(255, 247, 237, 0.82) 48%,
+    rgba(255, 255, 255, 0.15) 76%
+  );
+  background-size: 220% 100%;
+  animation: dmartLiveSkeletonSweep 1.15s linear infinite;
+  pointer-events: all;
+  backdrop-filter: blur(1.5px);
+}
+
+[data-theme="dark"] .dmart-live-card.is-adjusting-skeleton::before {
+  background: linear-gradient(
+    110deg,
+    rgba(17, 24, 39, 0.25) 20%,
+    rgba(30, 41, 59, 0.85) 48%,
+    rgba(17, 24, 39, 0.25) 76%
+  );
+  background-size: 220% 100%;
+}
+
+.dmart-live-adj-flight-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: var(--sp-card);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+  pointer-events: none;
+}
+
+.dmart-live-adj-flight-badge.is-inc {
+  border: 1.5px solid var(--sp-emerald);
+  color: var(--sp-emerald-deep);
+  background: var(--sp-emerald-tint);
+}
+
+.dmart-live-adj-flight-badge.is-dec {
+  border: 1.5px solid var(--sp-crimson);
+  color: var(--sp-crimson-deep);
+  background: var(--sp-crimson-tint);
+}
+
+.dmart-live-card.dmart-card-celebrate-inc {
+  animation: dmartCelebrateCardInc 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dmart-live-card.dmart-card-celebrate-dec {
+  animation: dmartCelebrateCardDec 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dmart-live-delta-floater {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 20;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--sp-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+  animation: dmartDeltaFloatUp 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dmart-live-delta-floater.is-inc {
+  background: var(--sp-emerald);
+  color: #FFFFFF;
+}
+
+.dmart-live-delta-floater.is-dec {
+  background: var(--sp-crimson);
+  color: #FFFFFF;
+}
+
+.recent-rail-sku,
+.dmart-live-v3 .dmart-live-available {
+  font-family: var(--sp-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+.dmart-live-v3 .dmart-live-reserved,
+.dmart-live-v3 .dmart-live-price {
+  font-family: var(--sp-font-mono);
+  letter-spacing: -0.015em;
+}
+
+.dmart-live-v3 .dmart-live-value {
+  font-family: var(--sp-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+[data-theme="dark"] body.dmart-modal-open {
+  overflow: hidden;
+}
+
+.dmart-source-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255,90,31,.92);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.18);
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-theme="dark"] .dmart-source-badge {
+  background: rgba(255,110,50,.95);
+}
+
+[data-theme="dark"] [data-theme="dark"] .dmart-adjust-panel.is-bridge-offline .dmart-adjust-title-hint {
+  opacity: 0.72;
+  color: var(--sp-warning);
+}
+
+.dmart-adjust-panel.is-bridge-online .dmart-adjust-title-hint {
+  opacity: 1;
+  color: var(--sp-info);
+}
+
+[data-theme="dark"] .dmart-live-card.dmart-live-v2 {
+  background: var(--sp-surface-1);
+  border-color: var(--sp-border-1);
+  box-shadow: var(--sp-shadow-card);
+}
+
+.dmart-live-card.dmart-live-v3:not(.is-adjusting-skeleton)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, transparent, var(--sp-brand), transparent);
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dmart-live-card .dmart-live-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0 12px;
+  margin: 0;
+  border-bottom: 1px solid var(--sp-border-1);
+}
+
+.dmart-live-card .dmart-live-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sp-brand);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.dmart-live-head-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148,163,184,0.25);
+}
+
+.dmart-live-card .dmart-live-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  margin: 0;
+  border-radius: 16px;
+  background: var(--sp-surface-2);
+  border: 1px solid var(--sp-border-1);
+  box-shadow: none;
+}
+
+.dmart-live-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.dmart-live-hero .dmart-live-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sp-text-3);
+}
+
+.dmart-live-hero-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sp-text-2);
+  background: var(--sp-surface-1);
+  border: 1px solid var(--sp-border-1);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.dmart-live-hero .dmart-live-available {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--sp-success);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+[data-theme="dark"] .dmart-live-hero .dmart-live-available {
+  color: var(--sp-success);
+}
+
+.dmart-live-secondary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dmart-live-sec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--sp-surface-2);
+  border: 1px solid var(--sp-border-1);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .dmart-live-sec {
+  background: var(--sp-surface-2);
+  border-color: var(--sp-border-1);
+}
+
+.dmart-live-sec .dmart-live-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-text-3);
+}
+
+.dmart-live-sec .dmart-live-value {
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--sp-text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+a.dmart-check-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--sp-brand);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  border: none;
+  box-shadow: var(--sp-shadow-orange);
+  text-decoration: none;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.dmart-check-btn:hover,
+.dmart-check-btn-inline:hover {
+  background: var(--sp-brand-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px -4px rgba(255, 92, 0, 0.35);
+}
+
+.product-recent-head.recent-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--sp-border-1);
+}
+
+[data-theme="dark"] .panel-item {
+  background: var(--sp-surface-2);
+  border-color: var(--sp-border-1);
+}
+
+[data-theme="dark"] .panel-item:hover {
+  background: var(--sp-surface-3);
+}
+
+
+.panel-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--sp-accent-soft);
+  border: 1px solid rgba(255, 90, 0, 0.25);
+  color: var(--sp-accent-ink);
+  font-family: var(--sp-font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.panel-fav-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  margin-left: 4px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--sp-border-1);
+  background: var(--sp-surface-1);
+  color: var(--sp-text-3);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.panel-fav-remove:hover {
+  background: #FEF2F2;
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #DC2626;
+}
+
+@media (max-width:600px) {
+  .panels-row {
+    margin-top: 14px;
+    gap: 12px;
+  }
+}
+
+@media (max-width:720px) {
+  .panels-row .panel .panel-list {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height .28s ease, opacity .2s ease, padding .2s ease;
+  }
+
+  .panels-row .panel.is-open .panel-list {
+    max-height: min(70vh, 560px);
+    opacity: 1;
+    overflow: auto;
+    pointer-events: auto;
+  }
+
+  .panels-row .panel:not(.is-open) .panel-list:empty {
+    pointer-events: auto;
+  }
+
+  .panels-row .panel .panel-header::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
+    transform: rotate(45deg);
+    margin-left: auto;
+    transition: transform .2s ease;
+    opacity: .7;
+  }
+
+  .panels-row .panel.is-open .panel-header::after {
+    transform: rotate(-135deg);
+    margin-top: 4px;
+  }
+
+  .panels-row {
+    grid-template-columns: 1fr;
+  }
+
+  .dmart-live-title {
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+}
+
+@media (max-width: 720px) {
+  .dmart-live-card {
+    order: 2;
+  }
+}
+
+@media (hover:hover) and (pointer:fine) {
+  .dmart-check-btn:hover {
+    border-color: var(--primary);
+  }
+}
+
+@media (min-width: 721px) {
+  html.recent-beside-barcode .panels-row .panel:first-child {
+    display: none;
+  }
+
+  html.recent-beside-barcode .panels-row {
+    grid-template-columns: 1fr;
+  }
+
+  html.recent-beside-barcode .recent-rail-list {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    flex: 1 1 auto;
+    max-height: 100%;
+    gap: 10px;
+    padding: 0;
+  }
+
+  .dmart-live-card,
+  .dmart-live-card.dmart-live-v3 {
+    width: 100%;
+    min-height: 410px;
+  }
+
+  .panels-row .panel-list {
+    max-height: 390px;
+  }
+}
+
+@media (max-width:899px) {
+  .dmart-adjust-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .dmart-adjust-panel:not([hidden]) {
+    display: block;
+    margin-top: 8px;
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.55);
+  }
+
+  .dmart-adjust-row {
+    gap: 8px;
+  }
+
+  .dmart-adjust-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .dmart-adjust-qty {
+    min-height: 44px;
+  }
+}
+
+@keyframes dmartLiveSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes dmartLiveSkeletonSweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -20% 0; }
+}
+
+@keyframes dmartCelebrateCardInc {
+  0% { border-color: #10B981; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 0 28px rgba(16, 185, 129, 0.35); transform: scale(1.015); }
+  45% { border-color: #059669; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0), 0 12px 28px -6px rgba(16, 185, 129, 0.25); transform: scale(1); }
+  100% { border-color: var(--sp-border-1); box-shadow: var(--sp-shadow-card); transform: none; }
+}
+
+@keyframes dmartCelebrateCardDec {
+  0% { border-color: #EF4444; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55), 0 0 28px rgba(239, 68, 68, 0.35); transform: scale(0.988); }
+  45% { border-color: #DC2626; box-shadow: 0 0 0 6px rgba(239, 68, 68, 0), 0 12px 28px -6px rgba(239, 68, 68, 0.25); transform: scale(1); }
+  100% { border-color: var(--sp-border-1); box-shadow: var(--sp-shadow-card); transform: none; }
+}
+
+@keyframes dmartDeltaFloatUp {
+  0% { opacity: 0; transform: translateY(10px) scale(0.85); }
+  20% { opacity: 1; transform: translateY(0) scale(1.04); }
+  75% { opacity: 1; transform: translateY(-4px) scale(1); }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.94); }
+}

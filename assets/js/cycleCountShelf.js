@@ -1,0 +1,1004 @@
+
+/* ============================================================================
+   cycleCountShelf.ts — Shelf Product Resolver, Multi-Product Shelf QR Modal,
+   Batch Summary Exporter & Read-Only Wall-to-Wall (W2W) Detail View Renderer
+   ----------------------------------------------------------------------------
+   Extracted from cycleCount.ts in Phase 1 (Build 203 Code Hygiene) to keep
+   shelf barcode resolution, multi-product QR modal rendering, and W2W read-only
+   inspection views modular, pure/near-pure, and single-responsibility.
+   ============================================================================ */
+
+import { escapeHtml as esc, copyTextToClipboard } from './utils.js';
+import { formatNullableQty } from './cycleCountParse.js';
+import * as image from './image.js';
+import * as search from './search.js';
+import * as warehouse from './warehouse.js';
+import * as barcodeLib from './barcode.js';
+
+export function resolveShelfProductsForBatch(batch, locationName) {
+  const locNorm = String(locationName || '').trim().toUpperCase();
+  if (!batch || !locNorm) return [];
+  const matches = [];
+  const seenSkus = new Set();
+
+  // 1) Check W2W detailed aggregate if present
+  const det = batch.w2wDetail || null;
+  if (det) {
+    for (const item of det.skus || []) {
+      const locRow = (item.location_data || []).find(
+      (lr) => String(lr.location_name || '').trim().toUpperCase() === locNorm);
+
+      if (locRow && !seenSkus.has(item.sku)) {
+        seenSkus.add(item.sku);
+        matches.push({
+          sku: item.sku,
+          name: item.name,
+          barcodes: Array.isArray(item.barcodes) ? item.barcodes : [],
+          primaryBarcode: item.primaryBarcode || item.barcodes && item.barcodes[0] || '',
+          hasValidBarcode: !!item.hasValidBarcode,
+          locationName: locRow.location_name,
+          systemQty: locRow.qty,
+          countedQty: locRow.counted,
+          recountQty: locRow.recount_qty,
+          imRecountQty: locRow.im_recount_qty,
+          discrepancyValue: locRow.discrepancy_value
+        });
+      }
+    }
+    for (const locGroup of det.locations || []) {
+      if (String(locGroup.location_name || '').trim().toUpperCase() !== locNorm) continue;
+      for (const s of locGroup.skus || []) {
+        if (seenSkus.has(s.sku)) continue;
+        seenSkus.add(s.sku);
+        matches.push({
+          sku: s.sku,
+          name: s.name,
+          barcodes: Array.isArray(s.barcodes) ? s.barcodes : [],
+          primaryBarcode: s.primaryBarcode || s.barcodes && s.barcodes[0] || '',
+          hasValidBarcode: !!s.hasValidBarcode,
+          locationName: locGroup.location_name,
+          systemQty: s.qty,
+          countedQty: s.counted,
+          recountQty: null,
+          imRecountQty: s.im_recount,
+          discrepancyValue: null
+        });
+      }
+    }
+  }
+
+  // 2) Check Cycle Count or hydrated batch.products
+  for (const prod of batch.products || []) {
+    if (seenSkus.has(prod.sku)) continue;
+    const locRow = (prod.locations || []).find(
+    (l) => String(l.locationName || '').trim().toUpperCase() === locNorm);
+
+    if (locRow) {
+      seenSkus.add(prod.sku);
+      const bcs = Array.isArray(prod.barcodes) ? prod.barcodes.filter((b) => b && b !== prod.sku) : [];
+      const validBcs = bcs.length ? bcs : Array.isArray(prod.barcodes) ? prod.barcodes : [];
+      matches.push({
+        sku: prod.sku,
+        name: prod.name,
+        barcodes: validBcs,
+        primaryBarcode: validBcs[0] || '',
+        hasValidBarcode: validBcs.length > 0,
+        locationName: locRow.locationName,
+        systemQty: locRow.systemQty,
+        countedQty: locRow.portalCount,
+        recountQty: locRow.portalRecount,
+        imRecountQty: locRow.portalImRecount,
+        discrepancyValue: locRow.portalDiscrepancy
+      });
+    }
+  }
+
+  return matches;
+}
+
+function buildShelfQrModalInnerHtml(
+locCode,
+matches,
+activeProdIdx,
+activeBcIdx,
+copyAffordanceHtml,
+locBarcodeFmt = 'qr')
+{
+  const activeProd = matches[activeProdIdx] || null;
+  const activeBc =
+  activeProd && activeProd.barcodes && activeProd.barcodes[activeBcIdx] ?
+  activeProd.barcodes[activeBcIdx] :
+  activeProd ?
+  activeProd.primaryBarcode :
+  '';
+
+  const fmtToggleLabel = locBarcodeFmt === 'qr' ? 'Switch to Code 128' : 'Switch to QR';
+  const fmtBadgeLabel = locBarcodeFmt === 'qr' ? 'QR 2D' : 'CODE 128';
+
+  const choicesHtml =
+  matches.length > 0 ?
+  `<div class="shelf-qr-choices-wrap">
+           <div class="shelf-qr-choices-lbl">Products on Shelf ${esc(locCode)} (${matches.length}):</div>
+           <div class="shelf-qr-choices-list">
+             ${matches.
+  map(
+  (m, idx) => `
+               <button type="button" class="shelf-qr-choice-btn ${idx === activeProdIdx ? 'is-active' : ''}" data-shelf-choice-idx="${idx}" data-shelf-prod-idx="${idx}">
+                 <span class="shelf-qr-choice-sku">SKU ${esc(m.sku)}</span>
+                 <span class="shelf-qr-choice-name">${esc(m.name)}</span>
+                 <span class="shelf-qr-choice-qty">Qty: ${esc(formatNullableQty(m.systemQty))}</span>
+               </button>
+             `).
+
+  join('')}
+           </div>
+         </div>` :
+  '';
+
+  const bcPillsHtml =
+  activeProd && activeProd.barcodes && activeProd.barcodes.length > 1 ?
+  `<div class="shelf-qr-bc-switcher">
+           ${activeProd.barcodes.
+  map(
+  (bc, bIdx) => `
+             <button type="button" class="shelf-qr-bc-pill ${bIdx === activeBcIdx ? 'is-active' : ''}" data-shelf-bc-idx="${bIdx}">
+               <span>#${bIdx + 1}</span>
+               <span>${esc(bc)}</span>
+             </button>
+           `).
+
+  join('')}
+         </div>` :
+  '';
+
+  const html = `
+      <div class="act-modal-backdrop" id="cycShelfQrBackdrop" data-close-shelf-qr="1"></div>
+      <div class="act-modal-card shelf-qr-modal-card">
+        <div class="act-modal-head">
+          <div class="act-modal-head-text">
+            <h3 class="act-modal-title">Shelf Location & Product Barcode</h3>
+            <div class="act-modal-sub">📍 Shelf ${esc(locCode)} &middot; ${matches.length} Matching Product${matches.length === 1 ? '' : 's'}</div>
+          </div>
+          <div class="cyc-shelf-qr-head-actions">
+            <button type="button" class="cyc-loc-fmt-toggle-btn" id="cycLocFmtToggleBtn" title="Toggle Shelf Location Barcode Format (${esc(fmtToggleLabel)})">
+              <span>${esc(fmtBadgeLabel)}</span>
+            </button>
+            <button type="button" class="act-close-btn" id="cycShelfQrCloseBtn" data-close-shelf-qr="1" aria-label="Close">×</button>
+          </div>
+        </div>
+        <div class="act-modal-body shelf-qr-modal-body">
+          <div class="shelf-qr-canvas-stage cyc-location-hero-stage" id="cycLocationBarcodeStage">
+            <div class="shelf-qr-svg-box" id="cycLocationSvgMount" data-location-code="${esc(locCode)}"></div>
+            <div class="shelf-qr-bc-readout cyc-loc-copy-code-pill" data-copy-loc-code="${esc(locCode)}" role="button" tabindex="0" title="Click to copy location code ${esc(locCode)}">
+              <span class="cyc-loc-copy-code-val">${esc(locCode)}</span>
+              ${copyAffordanceHtml || '<span class="cyc-loc-copy-hint">Copy</span>'}
+            </div>
+            <div class="cyc-shelf-qr-active-code">Scan shelf location barcode above with Pelican / PDA scanner</div>
+          </div>
+          ${choicesHtml}
+          ${
+  activeProd ?
+  `
+            <div class="shelf-qr-prod-summary">
+              <div class="shelf-qr-prod-title" id="cycShelfQrActiveTitle">${esc(activeProd.name)}</div>
+              <div class="shelf-qr-prod-meta" id="cycShelfQrActiveCode">SKU: <b>${esc(activeProd.sku)}</b> &middot; Shelf: <b>${esc(locCode)}</b></div>
+            </div>
+            <div class="shelf-qr-canvas-stage cyc-shelf-prod-barcode-stage">
+              ${
+  activeBc ?
+  `
+                <div class="shelf-qr-svg-box" id="cycShelfQrSvgMount"></div>
+                <div class="shelf-qr-bc-readout" data-copy-shelf-bc="${esc(activeBc)}" role="button" tabindex="0" title="Click to copy barcode">
+                  <span>${esc(activeBc)}</span>
+                  ${copyAffordanceHtml}
+                </div>
+                ${bcPillsHtml}
+              ` :
+  `
+                <div class="w2w-qr-missing">No valid product barcode available for SKU ${esc(activeProd.sku)}</div>
+              `
+  }
+            </div>
+            <div class="w2w-qty-grid shelf-qr-qty-grid">
+              <div class="w2w-qty-well">
+                <span class="w2w-qty-k">System Qty</span>
+                <span class="w2w-qty-v">${esc(formatNullableQty(activeProd.systemQty))}</span>
+              </div>
+              <div class="w2w-qty-well">
+                <span class="w2w-qty-k">Counted</span>
+                <span class="w2w-qty-v">${esc(formatNullableQty(activeProd.countedQty))}</span>
+              </div>
+              <div class="w2w-qty-well">
+                <span class="w2w-qty-k">Recount</span>
+                <span class="w2w-qty-v">${esc(formatNullableQty(activeProd.recountQty))}</span>
+              </div>
+              <div class="w2w-qty-well">
+                <span class="w2w-qty-k">IM Recount</span>
+                <span class="w2w-qty-v">${esc(formatNullableQty(activeProd.imRecountQty))}</span>
+              </div>
+              <div class="w2w-qty-well">
+                <span class="w2w-qty-k">Discrepancy</span>
+                <span class="w2w-qty-v">${esc(formatNullableQty(activeProd.discrepancyValue))}</span>
+              </div>
+            </div>
+          ` :
+  ''
+  }
+        </div>
+      </div>
+    `;
+  return { html, activeBc };
+}
+
+export function exportBatchSummaryText(
+batch,
+ctx)
+
+
+
+
+{
+  if (!batch) return;
+  const prog = ctx.getBatchProgress(batch);
+  const whName = warehouse.getDisplayName ? warehouse.getDisplayName() : 'Smouha DS60';
+  const lines = [
+  `📋 Smouha Pick — Cycle Count Summary`,
+  `Warehouse: ${whName}`,
+  `Cycle #${batch.cycleReference} · Batch #${batch.reference} (${batch.status})`,
+  `Progress: ${prog.checkedLocations}/${prog.totalLocations} Locations Checked (${prog.pct}%)`,
+  `----------------------------------------`];
+
+
+  const discrepancies = [];
+  const checkedRows = [];
+
+  for (const p of batch.products || []) {
+    for (const loc of p.locations || []) {
+      const d = ctx.getLocationDraft(batch.id, p.sku, loc.locationName);
+      const localNum = d.countVal !== '' && !Number.isNaN(Number(d.countVal)) ? Number(d.countVal) : null;
+      const effectiveCount = localNum != null ? localNum : loc.effectivePortalCount;
+      if (effectiveCount != null) {
+        const diff = Number((effectiveCount - loc.systemQty).toFixed(3));
+        const rowStr = `• [${loc.locationName}] SKU ${p.sku} (${p.name.slice(0, 32)}): System=${loc.systemQty} | Counted=${effectiveCount} (${diff === 0 ? 'OK' : diff > 0 ? '+' + diff : diff})`;
+        if (Math.abs(diff) > 0.0001) {
+          discrepancies.push(rowStr);
+        } else {
+          checkedRows.push(rowStr);
+        }
+      } else if (d.checked) {
+        checkedRows.push(`• [${loc.locationName}] SKU ${p.sku}: Verified (${loc.systemQty})`);
+      }
+    }
+  }
+
+  if (discrepancies.length) {
+    lines.push(`⚠️ DISCREPANCIES (${discrepancies.length}):`);
+    lines.push(...discrepancies);
+    lines.push(`----------------------------------------`);
+  } else {
+    lines.push(`✅ Zero discrepancies recorded.`);
+  }
+
+  if (checkedRows.length) {
+    lines.push(`✓ MATCHED / VERIFIED LOCATIONS (${checkedRows.length}):`);
+    lines.push(...checkedRows.slice(0, 50));
+    if (checkedRows.length > 50) lines.push(`...and ${checkedRows.length - 50} more matched locations.`);
+  }
+
+  ctx.copyToClipboard(lines.join('\n'), 'Batch Summary Copied to Clipboard');
+}
+
+let _w2wSlotSeq = 0;
+function renderW2WQrBoxHtml(sku, barcodes, hasValidBarcode) {
+  const bcList = Array.isArray(barcodes) ? barcodes : [];
+  const primary = hasValidBarcode && bcList.length > 0 ? bcList[0] : '';
+  const slotUid = `w2w-${String(sku || '').replace(/[^0-9A-Za-z_-]/g, '')}-${++_w2wSlotSeq}`;
+  if (!primary) {
+    return `
+      <div class="w2w-qr-panel">
+        <div class="w2w-qr-slot">
+          <div class="w2w-no-barcode">No barcode available</div>
+        </div>
+        <div class="w2w-bc-pill">Barcode: —</div>
+      </div>
+    `;
+  }
+  return `
+    <div class="w2w-qr-panel">
+      <div class="w2w-qr-slot cyc-bc-wrap" data-bc-value="${esc(primary)}" data-force-qr="1" data-slot-uid="${esc(slotUid)}" title="Click to enlarge QR Code (${esc(primary)})">
+        <svg></svg>
+      </div>
+      ${bcList.map((bc, idx) => `
+        <button type="button" class="w2w-bc-pill cyc-br-item ${idx === 0 ? 'is-active' : ''}" data-select-bc-sku="${esc(sku)}" data-select-bc-idx="${idx}" data-select-bc-val="${esc(bc)}" title="Click to copy barcode ${esc(bc)}">${bcList.length > 1 ? `<span class="barcode-slot-index">#${idx + 1}</span> ` : ''}${esc(bc)}</button>
+      `).join('')}
+    </div>
+  `;
+}
+
+export const W2W_PAGE_WINDOW_SIZE = 50;
+
+export function renderW2WReadOnlyDetailHtml(
+batch,
+w2wState)
+{
+  const det = batch.w2wDetail || null;
+  const prov = det && det.provenance || w2wState.w2wProvenance || 'live';
+  const provLabel = prov === 'cached' ? 'Cached Snapshot' : 'Live Portal BFF';
+
+  if (w2wState.w2wDetailLoading && !det) {
+    return `
+      <div class="w2w-detail-header-card">
+        <div class="cyc-detail-bar-top">
+          <button type="button" class="cyc-back-batches-btn" id="cycBackToBatchesBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+            <span>All W2W Tasks</span>
+          </button>
+          <span class="w2w-readonly-pill">Read-Only W2W Inspection</span>
+        </div>
+        <div class="cyc-empty-card">
+          <div class="cyc-spinner-lg"></div>
+          <h3>Loading W2W Task Details via Direct Extension BFF…</h3>
+          <p>Fetching all pages of SKU details, shelf locations, and recount history for Task #${esc(batch.cycleReference)} (${esc(batch.referenceName || 'Test')}).</p>
+        </div>
+      </div>
+    `;
+  }
+
+  if (!det) {
+    return `
+      <div class="w2w-detail-header-card">
+        <div class="cyc-detail-bar-top">
+          <button type="button" class="cyc-back-batches-btn" id="cycBackToBatchesBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+            <span>All W2W Tasks</span>
+          </button>
+          <span class="w2w-readonly-pill">Read-Only W2W Inspection</span>
+        </div>
+        <div class="cyc-empty-card">
+          <h3>W2W Task Detail Unavailable</h3>
+          <p>${esc(w2wState.w2wDetailError || 'Connect the DMart Bridge extension with an active Talabat Portal session and click Retry.')}</p>
+          <div class="cyc-empty-actions">
+            <button type="button" class="cyc-btn-primary" id="w2wRetryDetailBtn">Retry Direct BFF Fetch</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  const activeTab = w2wState.w2wTab || w2wState.w2wActiveTab || 'products';
+  const activeFilter = w2wState.w2wDiscrepancyFilter || 'all';
+  const activeLocStatusFilter = String(w2wState.w2wLocationStatusFilter || 'ALL').trim().toUpperCase();
+  const searchQ = String(w2wState.w2wSearchQuery || '').trim().toLowerCase();
+  const windowLimit = Math.max(W2W_PAGE_WINDOW_SIZE, Number(w2wState.w2wRenderLimit) || W2W_PAGE_WINDOW_SIZE);
+
+  const rawSkusForFilter = det.skusByFilter && det.skusByFilter[activeFilter] || det.skus || [];
+  const rawAllSkus = det.skus || [];
+  const locLevelCount = det.skusByFilter && det.skusByFilter.location_level ? det.skusByFilter.location_level.length : 0;
+  const totalStockCount = det.skusByFilter && det.skusByFilter.total_stock ? det.skusByFilter.total_stock.length : 0;
+  const rawLocationsList = det.locations || [];
+  const rawRecountsList = det.recounts || [];
+
+  const localLocCounts = {
+    ALL: rawLocationsList.length,
+    UNASSIGNED: 0,
+    IN_PROGRESS: 0,
+    COMPLETED: 0
+  };
+  for (const loc of rawLocationsList) {
+    const st = String(loc && loc.status ? loc.status : '').trim().toUpperCase();
+    if (st === 'UNASSIGNED') localLocCounts.UNASSIGNED += 1;else
+    if (st === 'IN_PROGRESS') localLocCounts.IN_PROGRESS += 1;else
+    if (st === 'COMPLETED') localLocCounts.COMPLETED += 1;
+  }
+  const serverTotals = det.locationStatusTotals || {};
+  const locStatusCounts = {
+    ALL: Math.max(Number(serverTotals.ALL || 0), localLocCounts.ALL),
+    UNASSIGNED: Math.max(Number(serverTotals.UNASSIGNED || 0), localLocCounts.UNASSIGNED),
+    IN_PROGRESS: Math.max(Number(serverTotals.IN_PROGRESS || 0), localLocCounts.IN_PROGRESS),
+    COMPLETED: Math.max(Number(serverTotals.COMPLETED || 0), localLocCounts.COMPLETED)
+  };
+
+  const matchesSearch = (skuStr, nameStr, barcodes, locs) => {
+    if (!searchQ) return true;
+    if (skuStr && skuStr.toLowerCase().includes(searchQ)) return true;
+    if (nameStr && nameStr.toLowerCase().includes(searchQ)) return true;
+    for (const bc of barcodes) {
+      const b = String(bc || '').toLowerCase();
+      if (b.includes(searchQ) || searchQ.length === 6 && b.endsWith(searchQ)) return true;
+    }
+    for (const lc of locs) {
+      if (String(lc || '').toLowerCase().includes(searchQ)) return true;
+    }
+    return false;
+  };
+
+  const skusForFilter = rawSkusForFilter.filter((item) =>
+  matchesSearch(
+  String(item.sku || ''),
+  String(item.name || ''),
+  Array.isArray(item.barcodes) ? item.barcodes : [],
+  Array.isArray(item.location_data) ? item.location_data.map((l) => l.location_name) : []));
+
+
+
+  const statusBucketLocs =
+  activeLocStatusFilter !== 'ALL' &&
+  det.locationsByStatus &&
+  Array.isArray(det.locationsByStatus[activeLocStatusFilter]) &&
+  det.locationsByStatus[activeLocStatusFilter].length > 0 ?
+  det.locationsByStatus[activeLocStatusFilter] :
+  rawLocationsList;
+
+  const locationsList = statusBucketLocs.filter((loc) => {
+    if (activeLocStatusFilter !== 'ALL' && String(loc.status || '').trim().toUpperCase() !== activeLocStatusFilter) {
+      return false;
+    }
+    if (!searchQ) return true;
+    if (String(loc.location_name || '').toLowerCase().includes(searchQ)) return true;
+    if (String(loc.picker_name || '').toLowerCase().includes(searchQ)) return true;
+    return (loc.skus || []).some((s) =>
+    matchesSearch(String(s.sku || ''), String(s.name || ''), Array.isArray(s.barcodes) ? s.barcodes : [], [loc.location_name]));
+
+  });
+
+  const recountsList = rawRecountsList.filter((rec) => {
+    if (!searchQ) return true;
+    if (String(rec.recount_id || '').toLowerCase().includes(searchQ)) return true;
+    if (String(rec.picker_name || '').toLowerCase().includes(searchQ)) return true;
+    return (rec.products || []).some((p) =>
+    matchesSearch(String(p.sku || ''), String(p.name || ''), Array.isArray(p.barcodes) ? p.barcodes : [], [p.location_name]));
+
+  });
+
+  const skuPag = det.skusPagination || {
+    total_items: Number(batch.skuCount || rawAllSkus.length),
+    loaded_items: rawAllSkus.length,
+    total_pages: 1,
+    loaded_pages: 1,
+    has_more: false
+  };
+  const baseLocPag = det.locationsPagination || {
+    total_items: Number(batch.totalLocationsCount || rawLocationsList.length),
+    loaded_items: rawLocationsList.length,
+    total_pages: 1,
+    loaded_pages: 1,
+    has_more: false
+  };
+  const locPag =
+  activeLocStatusFilter !== 'ALL' &&
+  det.locationsPaginationByStatus &&
+  det.locationsPaginationByStatus[activeLocStatusFilter] &&
+  Number(det.locationsPaginationByStatus[activeLocStatusFilter].total_items || 0) > 0 ?
+  det.locationsPaginationByStatus[activeLocStatusFilter] :
+  baseLocPag;
+
+  const totalServerSkus = Math.max(Number(skuPag.total_items || 0), Number(batch.skuCount || 0), rawAllSkus.length);
+  const loadedServerSkus = rawAllSkus.length;
+  const hasMoreServerSkus = Boolean(skuPag.has_more || loadedServerSkus < totalServerSkus);
+
+  const totalAllServerLocs = Math.max(Number(baseLocPag.total_items || 0), Number(batch.totalLocationsCount || 0), rawLocationsList.length);
+  const totalServerLocs =
+  activeLocStatusFilter === 'ALL' ?
+  totalAllServerLocs :
+  Math.max(Number(locPag.total_items || 0), locStatusCounts[activeLocStatusFilter] || 0, statusBucketLocs.length);
+  const loadedServerLocs = activeLocStatusFilter === 'ALL' ? rawLocationsList.length : statusBucketLocs.length;
+  const hasMoreServerLocs = Boolean(locPag.has_more || loadedServerLocs < totalServerLocs);
+
+  let tabBodyHtml = '';
+  let windowFooterHtml = '';
+
+  if (activeTab === 'products') {
+    if (!skusForFilter.length) {
+      tabBodyHtml = `
+        <div class="cyc-empty-card">
+          <h3>0 Products Match Filter (${esc(activeFilter)})</h3>
+          <p>No loaded SKUs matched your filter criteria.</p>
+        </div>
+      `;
+    } else {
+      const visibleSkus = skusForFilter.slice(0, windowLimit);
+      const remainingLocalSkus = Math.max(0, skusForFilter.length - visibleSkus.length);
+      tabBodyHtml = visibleSkus.map((item) => {
+        const locRowsHtml = (item.location_data || []).map((lr) => {
+          const dv = lr.discrepancy_value;
+          const dvClass = dv == null ? 'is-null' : dv > 0 ? 'is-surplus' : dv < 0 ? 'is-shortage' : '';
+          return `
+            <div class="w2w-loc-subcard">
+              <div class="w2w-loc-subcard-head">
+                <button type="button" class="w2w-shelf-qr-btn" data-shelf-qr="${esc(lr.location_name)}" data-open-shelf-qr="${esc(lr.location_name)}" data-shelf-sku="${esc(item.sku)}" title="Click to open Shelf Location Barcode ${esc(lr.location_name)}">
+                  <span>📍 Shelf: ${esc(lr.location_name)}</span>
+                  <span class="w2w-shelf-qr-hint">Barcode ↗</span>
+                </button>
+                <span class="w2w-loc-subcard-meta">
+                  Date: ${esc(lr.date || '—')} &middot; Expiry: ${esc(lr.expiry_dates ? JSON.stringify(lr.expiry_dates) : '—')}
+                </span>
+              </div>
+              <div class="w2w-qty-grid">
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">System Qty (qty)</span>
+                  <span class="w2w-qty-v ${lr.qty == null ? 'is-null' : ''}">${esc(formatNullableQty(lr.qty))}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">Counted (counted)</span>
+                  <span class="w2w-qty-v ${lr.counted == null ? 'is-null' : ''}">${esc(formatNullableQty(lr.counted))}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">Recount (recount_qty)</span>
+                  <span class="w2w-qty-v ${lr.recount_qty == null ? 'is-null' : ''}">${esc(formatNullableQty(lr.recount_qty))}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">IM Recount (im_recount_qty)</span>
+                  <span class="w2w-qty-v ${lr.im_recount_qty == null ? 'is-null' : ''}">${esc(formatNullableQty(lr.im_recount_qty))}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">Discrepancy Value</span>
+                  <span class="w2w-qty-v ${dvClass}">${esc(formatNullableQty(lr.discrepancy_value))} ${lr.discrepancy_text ? `(${esc(lr.discrepancy_text)})` : ''}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">Adjusted Delta</span>
+                  <span class="w2w-qty-v ${lr.adjusted_stock_delta == null ? 'is-null' : ''}">${esc(formatNullableQty(lr.adjusted_stock_delta))}</span>
+                </div>
+              </div>
+              ${lr.discrepancies ? `
+                <div class="w2w-loc-notes-row">
+                  <span>Damaged Items: <strong>${esc(formatNullableQty(lr.discrepancies.damaged_items))}</strong></span>
+                  <span>Expired Items: <strong>${esc(formatNullableQty(lr.discrepancies.expired_items))}</strong></span>
+                  <span>Other Notes: <strong>${esc(lr.discrepancies.other_notes || '—')}</strong></span>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="w2w-prod-card cyc-item-card" data-sku="${esc(item.sku)}" data-w2w-sku="${esc(item.sku)}">
+            ${renderW2WQrBoxHtml(item.sku, item.barcodes, item.hasValidBarcode)}
+            <div>
+              <div class="w2w-prod-row">
+                <div class="w2w-prod-main">
+                  <img src="${esc(image.resolveProductThumbnail({ sku: item.sku, barcodes: item.barcodes, image: item.image_url }, { getDmartImage: (k) => search.getDmartImage && search.getDmartImage(k) || "" }).primarySrc)}" data-fallbacks="${esc(image.resolveProductThumbnail({ sku: item.sku, barcodes: item.barcodes, image: item.image_url }, { getDmartImage: (k) => search.getDmartImage && search.getDmartImage(k) || "" }).fallbackQueue.join("|"))}" data-zoom-src="${esc(image.resolveProductThumbnail({ sku: item.sku, barcodes: item.barcodes, image: item.image_url }, { getDmartImage: (k) => search.getDmartImage && search.getDmartImage(k) || "" }).primarySrc)}" alt="" class="w2w-prod-thumb" loading="lazy" decoding="async" title="Click to enlarge product image">
+                  <div>
+                    <h3 class="w2w-prod-title">${esc(item.name)}</h3>
+                    <div class="w2w-prod-badges">
+                      <button type="button" class="w2w-badge-sku" data-copy-sku="${esc(item.sku)}" title="Click to copy SKU ${esc(item.sku)}">SKU: ${esc(item.sku)}</button>
+                      <span class="w2w-badge-neutral">Weighted: ${item.is_weighted ? 'Yes' : 'No'}</span>
+                      <span class="w2w-badge-neutral">Loc-Only Adj: ${item.enable_location_only_adjustment ? 'Enabled' : 'Disabled'}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="w2w-prod-actions">
+                  <button type="button" class="w2w-shelf-qr-btn" data-open-picker-sku="${esc(item.sku)}" title="Open SKU ${esc(item.sku)} in Main Picker / DMart Live">Picker / Adjust ↗</button>
+                  <span class="w2w-readonly-pill">Read-Only</span>
+                </div>
+              </div>
+              ${locRowsHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (remainingLocalSkus > 0) {
+        windowFooterHtml = `
+          <div class="w2w-window-footer" id="w2wScrollSentinel">
+            <span class="w2w-window-meta">Rendering ${visibleSkus.length.toLocaleString()} of ${skusForFilter.length.toLocaleString()} loaded SKUs</span>
+            <button type="button" class="cyc-action-btn" data-w2w-expand-window="100">Show Next ${Math.min(100, remainingLocalSkus)} Loaded SKUs</button>
+          </div>
+        `;
+      }
+    }
+  } else if (activeTab === 'locations') {
+    if (!locationsList.length) {
+      tabBodyHtml = `
+        <div class="cyc-empty-card">
+          <h3>0 Locations Match Filter (${esc(activeLocStatusFilter)})</h3>
+          <p>${hasMoreServerLocs ? `No loaded locations match ${esc(activeLocStatusFilter)} yet — click "Load Next 250 Locations" above to fetch more pages.` : 'No shelf locations matched your filter criteria.'}</p>
+        </div>
+      `;
+    } else {
+      const visibleLocs = locationsList.slice(0, windowLimit);
+      const remainingLocalLocs = Math.max(0, locationsList.length - visibleLocs.length);
+      tabBodyHtml = visibleLocs.map((loc) => `
+      <section class="w2w-section-card" data-w2w-location="${esc(loc.location_name)}">
+        <div class="w2w-section-head">
+          <div class="w2w-section-badges">
+            <button type="button" class="w2w-shelf-qr-btn" data-shelf-qr="${esc(loc.location_name)}" data-open-shelf-qr="${esc(loc.location_name)}" title="Click to open Shelf Location Barcode ${esc(loc.location_name)}">
+              <span>📍 Shelf: ${esc(loc.location_name)}</span>
+              <span class="w2w-shelf-qr-hint">View Shelf Barcode (${(loc.skus || []).length}) ↗</span>
+            </button>
+            <span class="w2w-section-stat">Status: <strong>${esc(loc.status || '—')}</strong></span>
+            <span class="w2w-section-stat">Batch Status: <strong>${esc(loc.batch_status || '—')}</strong></span>
+            <span class="w2w-section-stat">Picker: <strong>${esc(loc.picker_name || 'Unassigned')}</strong></span>
+          </div>
+          <span class="w2w-section-count">${(loc.skus || []).length} SKUs</span>
+        </div>
+        ${(loc.skus || []).map((s) => `
+          <article class="w2w-prod-card cyc-item-card" data-sku="${esc(s.sku)}">
+            ${renderW2WQrBoxHtml(s.sku, s.barcodes, s.hasValidBarcode)}
+            <div>
+              <div class="w2w-prod-main">
+                <img src="${esc(image.resolveProductThumbnail({ sku: s.sku, barcodes: s.barcodes, image: s.image_url }, { getDmartImage: (k) => search.getDmartImage && search.getDmartImage(k) || "" }).primarySrc)}" data-fallbacks="${esc(image.resolveProductThumbnail({ sku: s.sku, barcodes: s.barcodes, image: s.image_url }, { getDmartImage: (k) => search.getDmartImage && search.getDmartImage(k) || "" }).fallbackQueue.join("|"))}" data-zoom-src="${esc(image.resolveProductThumbnail({ sku: s.sku, barcodes: s.barcodes, image: s.image_url }, { getDmartImage: (k) => search.getDmartImage && search.getDmartImage(k) || "" }).primarySrc)}" alt="" class="w2w-prod-thumb-sm" loading="lazy" decoding="async" title="Click to enlarge product image">
+                <div>
+                  <h4 class="w2w-prod-title-sm">${esc(s.name)}</h4>
+                  <div class="w2w-prod-submeta">
+                    SKU: ${esc(s.sku)} &middot; Weighted: ${s.is_weighted ? 'Yes' : 'No'} &middot; Last Activity: ${esc(s.last_activity_at || '—')}
+                  </div>
+                </div>
+              </div>
+              <div class="w2w-qty-grid">
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">System Qty (qty)</span>
+                  <span class="w2w-qty-v ${s.qty == null ? 'is-null' : ''}">${esc(formatNullableQty(s.qty))}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">Counted (counted)</span>
+                  <span class="w2w-qty-v ${s.counted == null ? 'is-null' : ''}">${esc(formatNullableQty(s.counted))}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">IM Recount (im_recount)</span>
+                  <span class="w2w-qty-v ${s.im_recount == null ? 'is-null' : ''}">${esc(formatNullableQty(s.im_recount))}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">Discrepancy Details</span>
+                  <span class="w2w-qty-v w2w-qty-v--note">${esc(s.discrepancy_details || '—')}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `).join('')}
+      </section>
+    `).join('');
+
+      if (remainingLocalLocs > 0) {
+        windowFooterHtml = `
+        <div class="w2w-window-footer" id="w2wScrollSentinel">
+          <span class="w2w-window-meta">Rendering ${visibleLocs.length.toLocaleString()} of ${locationsList.length.toLocaleString()} loaded Locations</span>
+          <button type="button" class="cyc-action-btn" data-w2w-expand-window="100">Show Next ${Math.min(100, remainingLocalLocs)} Loaded Locations</button>
+        </div>
+      `;
+      }
+    }
+  } else {
+    if (!recountsList.length) {
+      tabBodyHtml = `
+        <div class="cyc-empty-card">
+          <h3>0 Recount Batches Found</h3>
+          <p>No recount batches matched your search criteria.</p>
+        </div>
+      `;
+    } else {
+      tabBodyHtml = recountsList.map((rec) => `
+      <section class="w2w-section-card">
+        <div class="w2w-section-head">
+          <div class="w2w-section-badges">
+            <span class="w2w-recount-tag">
+              Recount #${esc(rec.recount_id)}
+            </span>
+            <span class="w2w-batch-id-text">Batch ID: ${esc(rec.batch_id)}</span>
+            <span class="w2w-section-stat">Status: <strong>${esc(rec.status || '—')}</strong></span>
+            <span class="w2w-section-stat">Batch Status: <strong>${esc(rec.batch_status || '—')}</strong></span>
+            <span class="w2w-section-stat">Picker: <strong>${esc(rec.picker_name || '—')}</strong></span>
+          </div>
+          <span class="w2w-section-count">${(rec.products || []).length} Products</span>
+        </div>
+        ${(rec.products || []).map((p) => `
+          <article class="w2w-prod-card cyc-item-card" data-sku="${esc(p.sku)}">
+            ${renderW2WQrBoxHtml(p.sku, p.barcodes, p.hasValidBarcode)}
+            <div>
+              <div class="w2w-prod-main">
+                <img src="${esc(image.resolveProductThumbnail({ sku: p.sku, barcodes: p.barcodes, image: p.image_url }, { getDmartImage: (k) => search.getDmartImage && search.getDmartImage(k) || "" }).primarySrc)}" data-fallbacks="${esc(image.resolveProductThumbnail({ sku: p.sku, barcodes: p.barcodes, image: p.image_url }, { getDmartImage: (k) => search.getDmartImage && search.getDmartImage(k) || "" }).fallbackQueue.join("|"))}" data-zoom-src="${esc(image.resolveProductThumbnail({ sku: p.sku, barcodes: p.barcodes, image: p.image_url }, { getDmartImage: (k) => search.getDmartImage && search.getDmartImage(k) || "" }).primarySrc)}" alt="" class="w2w-prod-thumb-sm" loading="lazy" decoding="async" title="Click to enlarge product image">
+                <div>
+                  <h4 class="w2w-prod-title-sm">${esc(p.name)}</h4>
+                  <div class="w2w-prod-submeta">
+                    SKU: ${esc(p.sku)} &middot; <button type="button" class="w2w-shelf-qr-btn is-inline" data-shelf-qr="${esc(p.location_name)}" data-open-shelf-qr="${esc(p.location_name)}" data-shelf-sku="${esc(p.sku)}" title="Open Shelf Barcode for ${esc(p.location_name)}">📍 ${esc(p.location_name)} (Barcode)</button> &middot; Date: ${esc(p.date || '—')}
+                  </div>
+                </div>
+              </div>
+              <div class="w2w-qty-grid">
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">Total Stock (total_stock)</span>
+                  <span class="w2w-qty-v ${p.total_stock == null ? 'is-null' : ''}">${esc(formatNullableQty(p.total_stock))}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">Counted (counted)</span>
+                  <span class="w2w-qty-v ${p.counted == null ? 'is-null' : ''}">${esc(formatNullableQty(p.counted))}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">Recounted (recounted)</span>
+                  <span class="w2w-qty-v ${p.recounted == null ? 'is-null' : ''}">${esc(formatNullableQty(p.recounted))}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">Discrepancy Value</span>
+                  <span class="w2w-qty-v ${p.discrepancy_value == null ? 'is-null' : p.discrepancy_value > 0 ? 'is-surplus' : 'is-shortage'}">${esc(formatNullableQty(p.discrepancy_value))}</span>
+                </div>
+                <div class="w2w-qty-well">
+                  <span class="w2w-qty-k">Discrepancy Details</span>
+                  <span class="w2w-qty-v w2w-qty-v--note">${esc(p.discrepancy_details || '—')}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `).join('')}
+      </section>
+    `).join('');
+    }
+  }
+
+  const isSkusTab = activeTab === 'products';
+  const isLocsTab = activeTab === 'locations';
+  const showPagingBar =
+  isSkusTab && (hasMoreServerSkus || totalServerSkus > W2W_PAGE_WINDOW_SIZE) ||
+  isLocsTab && (hasMoreServerLocs || totalServerLocs > W2W_PAGE_WINDOW_SIZE);
+
+  const syncSection = isLocsTab ? 'locations' : 'skus';
+  const loadedCount = isLocsTab ? loadedServerLocs : loadedServerSkus;
+  const totalCount = isLocsTab ? totalServerLocs : totalServerSkus;
+  const hasMoreServer = isLocsTab ? hasMoreServerLocs : hasMoreServerSkus;
+  const unitNoun = isLocsTab ? 'Locations' : 'SKUs';
+  const isSyncingAll = Boolean(w2wState.w2wSyncingAll);
+
+  const scaleStatusBarHtml = showPagingBar ?
+  `
+    <div class="w2w-scale-status-bar" id="w2wScaleStatusBar">
+      <div class="w2w-scale-status-info">
+        <span class="w2w-scale-count-pill">Loaded <strong>${loadedCount.toLocaleString()}</strong> of <strong>${totalCount.toLocaleString()}</strong> ${unitNoun}</span>
+        ${
+  searchQ ?
+  `<span class="w2w-scale-filter-pill">Filtered: <strong>${(isLocsTab ? locationsList.length : skusForFilter.length).toLocaleString()}</strong> match "${esc(searchQ)}"</span>` :
+  ''
+  }
+      </div>
+      <div class="w2w-scale-status-actions">
+        ${
+  hasMoreServer ?
+  `
+          <button type="button" class="cyc-action-btn w2w-load-more-btn" data-w2w-load-more="250" data-w2w-section="${syncSection}" ${w2wState.w2wLoadingMore ? 'disabled' : ''}>
+            <span>${w2wState.w2wLoadingMore && !isSyncingAll ? 'Loading Wave…' : `Load Next 250 ${unitNoun}`}</span>
+          </button>
+          <button type="button" class="cyc-action-btn w2w-sync-all-btn ${isSyncingAll ? 'is-syncing' : ''}" data-w2w-load-all="${syncSection}">
+            <span>${isSyncingAll ? `Pause / Stop (${loadedCount.toLocaleString()} / ${totalCount.toLocaleString()})` : `Sync All ${totalCount.toLocaleString()} ${unitNoun}`}</span>
+          </button>
+        ` :
+  `<span class="w2w-scale-complete-badge">All ${totalCount.toLocaleString()} ${unitNoun} Loaded ✓</span>`
+  }
+      </div>
+    </div>
+  ` :
+  '';
+
+  return `
+    <div class="w2w-detail-header-card">
+      <div class="w2w-detail-banner-row">
+        <div class="w2w-detail-banner-left">
+          <button type="button" class="cyc-back-batches-btn" id="cycBackToBatchesBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+            <span>All W2W Tasks</span>
+          </button>
+          <div>
+            <div class="w2w-detail-title-row">
+              <span class="cyc-cycle-tag">Wall-to-Wall #${esc(batch.cycleReference)}</span>
+              <h2 class="w2w-detail-title">${esc(batch.referenceName || 'Task #' + batch.cycleReference)}</h2>
+              <span class="cyc-status-badge ${batch.isCompleted ? 'is-completed' : 'is-open'}">${esc(batch.status)}</span>
+              <span class="w2w-readonly-pill">Read-Only Display</span>
+              <span class="w2w-provenance-pill ${prov === 'cached' ? 'is-cached' : ''}">Provenance: ${esc(provLabel)}</span>
+            </div>
+            <div class="w2w-detail-timestamps">
+              Task ID: ${esc(batch.taskId || batch.id)} &middot; Placed: ${esc(batch.updatedAt || '—')} &middot; Locations: ${totalServerLocs.toLocaleString()} &middot; SKUs: ${totalServerSkus.toLocaleString()} &middot; Recounts: ${rawRecountsList.length}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="w2w-detail-tabs-row">
+        <div class="w2w-detail-tabs" role="tablist" aria-label="W2W Read-Only Detail Sections">
+          <button type="button" class="w2w-tab-btn ${activeTab === 'products' ? 'is-active' : ''}" data-w2w-tab="products">
+            <span>Products (SKUs)</span>
+            <span class="cyc-mode-pill-count">${totalServerSkus.toLocaleString()}</span>
+          </button>
+          <button type="button" class="w2w-tab-btn ${activeTab === 'locations' ? 'is-active' : ''}" data-w2w-tab="locations">
+            <span>Locations</span>
+            <span class="cyc-mode-pill-count">${totalAllServerLocs.toLocaleString()}</span>
+          </button>
+          <button type="button" class="w2w-tab-btn ${activeTab === 'recounts' ? 'is-active' : ''}" data-w2w-tab="recounts">
+            <span>Recounts</span>
+            <span class="cyc-mode-pill-count">${rawRecountsList.length}</span>
+          </button>
+        </div>
+
+        <div class="w2w-search-filter-cluster">
+          <div class="w2w-detail-search-wrap">
+            <input
+              type="search"
+              id="w2wDetailSearchInput"
+              class="cyc-list-search-input w2w-detail-search-input"
+              placeholder="Filter W2W by SKU, barcode, product name, or shelf location…"
+              value="${esc(w2wState.w2wSearchQuery || '')}"
+              autocomplete="off"
+            />
+          </div>
+          ${activeTab === 'products' ? `
+            <div class="w2w-filter-group" role="group" aria-label="Discrepancy Type Filters">
+              <button type="button" class="w2w-filter-chip ${activeFilter === 'all' ? 'is-active' : ''}" data-w2w-disc-filter="all">
+                All SKUs (${totalServerSkus.toLocaleString()})
+              </button>
+              <button type="button" class="w2w-filter-chip ${activeFilter === 'total_stock' ? 'is-active' : ''}" data-w2w-disc-filter="total_stock">
+                Total Stock Discrepancy (${totalStockCount})
+              </button>
+              <button type="button" class="w2w-filter-chip ${activeFilter === 'location_level' ? 'is-active' : ''}" data-w2w-disc-filter="location_level">
+                Location Level (${locLevelCount})
+              </button>
+            </div>
+          ` : activeTab === 'locations' ? `
+            <div class="w2w-filter-group" role="group" aria-label="Location Status Filters">
+              <button type="button" class="w2w-filter-chip ${activeLocStatusFilter === 'ALL' ? 'is-active' : ''}" data-w2w-loc-status-filter="ALL">
+                All Locations (${totalAllServerLocs.toLocaleString()})
+              </button>
+              <button type="button" class="w2w-filter-chip ${activeLocStatusFilter === 'UNASSIGNED' ? 'is-active' : ''}" data-w2w-loc-status-filter="UNASSIGNED">
+                Unassigned (${locStatusCounts.UNASSIGNED})
+              </button>
+              <button type="button" class="w2w-filter-chip ${activeLocStatusFilter === 'IN_PROGRESS' ? 'is-active' : ''}" data-w2w-loc-status-filter="IN_PROGRESS">
+                In Progress (${locStatusCounts.IN_PROGRESS})
+              </button>
+              <button type="button" class="w2w-filter-chip ${activeLocStatusFilter === 'COMPLETED' ? 'is-active' : ''}" data-w2w-loc-status-filter="COMPLETED">
+                Completed (${locStatusCounts.COMPLETED})
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+      ${scaleStatusBarHtml}
+    </div>
+
+    <div class="cyc-items-list" id="cycItemsList">
+      ${tabBodyHtml}
+    </div>
+    ${windowFooterHtml}
+  `;
+}
+
+export async function openLocationBarcodeModal(
+locationName,
+opts =
+
+
+
+
+
+{})
+{
+  const copyFn = (text, label) => {
+    copyTextToClipboard(
+    String(text ?? ''),
+    () => {
+      if (typeof opts.toast === 'function') opts.toast(label || 'Copied');
+    },
+    () => {});
+
+  };
+  return openShelfProductQrModalForBatch(
+  opts.batch || null,
+  locationName,
+  opts.preferredSku || '',
+  copyFn,
+  '',
+  opts.products,
+  opts.format === 'code128' ? 'code128' : 'qr');
+
+}
+
+export async function openShelfProductQrModalForBatch(
+batch,
+locationName,
+preferredSku = '',
+copyToClipboard = () => {},
+copyAffordanceHtml = '',
+explicitProducts,
+initialLocFormat = 'qr')
+{
+  const locCode = String(locationName || '').trim();
+  if (!locCode) return;
+  let matches = resolveShelfProductsForBatch(batch, locCode);
+  if (!matches.length && Array.isArray(explicitProducts) && explicitProducts.length) {
+    matches = explicitProducts.map((p) => ({
+      sku: String(p.sku || ''),
+      name: String(p.name || p.sku || ''),
+      barcodes: Array.isArray(p.barcodes) ? p.barcodes : [],
+      primaryBarcode: p.primaryBarcode || Array.isArray(p.barcodes) && p.barcodes[0] || String(p.sku || ''),
+      hasValidBarcode: Boolean(Array.isArray(p.barcodes) && p.barcodes.length || p.primaryBarcode),
+      locationName: locCode,
+      systemQty: p.locationQty ?? p.totalSystemQty ?? p.systemQty ?? 0,
+      countedQty: p.countedQty ?? null,
+      recountQty: p.recountQty ?? null,
+      imRecountQty: p.imRecountQty ?? null,
+      discrepancyValue: p.discrepancyValue ?? null
+    }));
+  }
+
+  let modal = document.getElementById('cycShelfQrModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'cycShelfQrModal';
+    modal.className = 'act-modal is-open';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    document.body.appendChild(modal);
+  }
+  modal.hidden = false;
+  modal.classList.add('is-open');
+
+  let activeProdIdx = 0;
+  if (preferredSku && matches.length > 1) {
+    const foundIdx = matches.findIndex((m) => String(m.sku) === String(preferredSku));
+    if (foundIdx >= 0) activeProdIdx = foundIdx;
+  }
+  let activeBcIdx = 0;
+  let locBarcodeFmt = initialLocFormat === 'code128' ? 'code128' : 'qr';
+
+  const closeModal = () => {
+    modal.classList.remove('is-open');
+    modal.hidden = true;
+  };
+
+  const renderModalState = async () => {
+    const { html, activeBc } = buildShelfQrModalInnerHtml(
+    locCode,
+    matches,
+    activeProdIdx,
+    activeBcIdx,
+    copyAffordanceHtml,
+    locBarcodeFmt);
+
+    modal.innerHTML = html;
+
+    modal.querySelector('#cycShelfQrCloseBtn')?.addEventListener('click', closeModal);
+    modal.querySelector('#cycShelfQrBackdrop')?.addEventListener('click', closeModal);
+    modal.querySelector('#cycLocFmtToggleBtn')?.addEventListener('click', () => {
+      locBarcodeFmt = locBarcodeFmt === 'qr' ? 'code128' : 'qr';
+      renderModalState();
+    });
+    modal.querySelector('[data-copy-loc-code]')?.addEventListener('click', (ev) => {
+      const lc = ev.currentTarget?.getAttribute('data-copy-loc-code') || locCode;
+      if (lc) copyToClipboard(lc, `Location ${lc} Copied`);
+    });
+    modal.querySelectorAll('[data-shelf-choice-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeProdIdx = Number(btn.getAttribute('data-shelf-choice-idx')) || 0;
+        activeBcIdx = 0;
+        renderModalState();
+      });
+    });
+    modal.querySelectorAll('[data-shelf-bc-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeBcIdx = Number(btn.getAttribute('data-shelf-bc-idx')) || 0;
+        renderModalState();
+      });
+    });
+    modal.querySelector('[data-copy-shelf-bc]')?.addEventListener('click', (ev) => {
+      const bc = ev.currentTarget?.getAttribute('data-copy-shelf-bc');
+      if (bc) copyToClipboard(bc, `Barcode ${bc} Copied`);
+    });
+
+    const locMount = modal.querySelector('#cycLocationSvgMount');
+    if (locMount && locCode) {
+      locMount.setAttribute('data-location-code', locCode);
+      await barcodeLib.renderBarcodeInSlot(locMount, locCode, {
+        useQr: locBarcodeFmt === 'qr',
+        slotId: 'shelf-location-hero-svg'
+      });
+      const locSvg = locMount.querySelector('svg');
+      if (locSvg) {
+        locSvg.setAttribute('data-barcode-value', locCode);
+        locSvg.setAttribute('data-location-barcode', locCode);
+      }
+    }
+
+    const mount = modal.querySelector('#cycShelfQrSvgMount');
+    if (mount && activeBc) {
+      await barcodeLib.renderBarcodeInSlot(mount, activeBc, {
+        useQr: true,
+        slotId: 'shelf-modal-qr-svg'
+      });
+    }
+  };
+
+  await renderModalState();
+}
