@@ -1,0 +1,10 @@
+{
+  "version": "5.2.0",
+  "build": 217,
+  "updatedAt": "2026-12-11T20:30:00Z",
+  "releaseDate": "2026-12-11",
+  "cacheName": "smouha-pick-shell-v5.2.0-b217",
+  "codename": "Smouha Pick 5.2.0 (Build 217) — Hover Preview Reliability & Fast-Path Live Stock Engine",
+  "notes": "Smouha Pick 5.2.0 (Build 217) + DMart Bridge v1.20.0 — Fixes auto-search #suggestionsBox.open blocking hover preview, adds image-load/suggestions-closed hover retry & hybrid touch-laptop support, displays first live stock reading immediately with non-blocking reserved background verification, event-driven bridge readiness, Tier-0 productId fast path, 15s cookie cache, and non-blocking logs.",
+  "products": 42852
+}

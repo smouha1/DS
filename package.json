@@ -1,0 +1,28 @@
+{
+  "name": "smouha-pick-4",
+  "version": "5.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Smouha Pick 5.2.0 (Build 217) — TypeScript Operational Inventory, Barcode, Read-Only W2W, Hover Preview & Fast-Path Live Stock Platform",
+  "scripts": {
+    "dev": "node tools/build.mjs",
+    "typecheck": "node tools/typecheck.mjs",
+    "lint:ast": "node tools/ast-lint.mjs",
+    "build": "node tools/typecheck.mjs && node tools/build.mjs",
+    "preview": "node tools/http-dom-css-contract-verify.mjs",
+    "test:unit": "node tools/test-suite.mjs",
+    "test:contract": "node tools/http-dom-css-contract-verify.mjs",
+    "test:browser": "node tools/chromium-e2e-verify.mjs",
+    "benchmark": "node tools/benchmark-cold-start.mjs",
+    "test": "node tools/typecheck.mjs && node tools/test-suite.mjs && node tools/http-dom-css-contract-verify.mjs && node tools/chromium-e2e-verify.mjs"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.20.12",
+    "@babel/parser": "^7.20.13",
+    "@babel/plugin-transform-typescript": "^7.20.13",
+    "@babel/traverse": "^7.20.13",
+    "postcss": "^8.4.20",
+    "typescript": "5.8.3",
+    "ws": "^8.18.0"
+  }
+}

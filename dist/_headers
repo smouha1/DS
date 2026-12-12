@@ -1,0 +1,35 @@
+# Smouha Pick 5.2.0 (Build 217) — Smart Edge Caching & Security Headers (Cloudflare Pages)
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://talabat.dhmedia.io https://images.deliveryhero.io https://*.deliveryhero.io https://*.talabat.com; connect-src 'self' https://portal.talabat.com https://*.talabat.com https://im-bff-live-me.deliveryhero.io https://*.deliveryhero.io https://cdnjs.cloudflare.com https://cdn.jsdelivr.net blob: data:; worker-src 'self' blob:; frame-ancestors 'self'; object-src 'none'; base-uri 'self';
+
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/manifest.json
+  Cache-Control: public, max-age=300, must-revalidate
+
+/data/version.json
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/data/warehouses.json
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
+/data/products.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/assets/css/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/img/*
+  Cache-Control: public, max-age=604800, immutable
