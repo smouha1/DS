@@ -1,0 +1,80 @@
+{
+  "manifest_version": 3,
+  "name": "Smouha Pick – DMart Bridge",
+  "short_name": "DMart Bridge",
+  "version": "1.20.0",
+  "description": "Official Smouha Pick DMart Bridge v1.20.0 — Fast-Path Live Stock (0ms First-Read, Smart productId Direct Route, 15s Cookie Cache, Non-Blocking Logs), 8,300+ SKU W2W Scale Engine, Zero-Trust Origin Enforcement, 7-Field Intent Gate & 105 Warehouses.",
+  "icons": {
+    "16": "icon-16.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "alarms",
+    "cookies",
+    "webRequest",
+    "offscreen",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://portal.talabat.com/*",
+    "https://im-bff-live-me.deliveryhero.io/*",
+    "https://ds60.vercel.app/*",
+    "https://smouha1.github.io/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Smouha Pick – DMart Bridge",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon-16.png",
+      "48": "icon-48.png",
+      "128": "icon-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://portal.talabat.com/*"
+      ],
+      "js": [
+        "content-portal.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://ds60.vercel.app/*",
+        "https://smouha1.github.io/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "content-smouha.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "warehouses.json",
+        "icon-48.png"
+      ],
+      "matches": [
+        "https://ds60.vercel.app/*",
+        "https://smouha1.github.io/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ]
+    }
+  ]
+}

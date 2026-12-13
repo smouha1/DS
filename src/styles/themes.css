@@ -1,0 +1,134 @@
+/* ============================================================================
+   Smouha Pick 4.5 — Cool Neutral Ambient Canvas & Dark Mode Tokens (src/styles/themes.css)
+   ============================================================================ */
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--sp-canvas);
+  color: var(--sp-text-1);
+  font-family: var(--sp-font-sans);
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--sp-canvas);
+  background-image:
+    radial-gradient(ellipse 100% 60% at 50% -15%, rgba(148, 163, 184, 0.14), transparent 50%),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(255, 120, 60, 0.05), transparent 45%),
+    radial-gradient(ellipse 45% 35% at 0% 100%, rgba(100, 116, 139, 0.08), transparent 50%);
+  background-attachment: fixed;
+  color: var(--sp-text-1);
+  font-family: var(--sp-font-sans);
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  min-height: 100dvh;
+}
+
+[data-theme="dark"] body {
+  background-color: var(--sp-canvas);
+  background-image:
+    radial-gradient(ellipse 100% 55% at 50% -10%, rgba(255, 100, 40, 0.06), transparent 48%),
+    radial-gradient(ellipse 55% 40% at 100% 5%, rgba(59, 80, 120, 0.12), transparent 42%),
+    radial-gradient(ellipse 45% 30% at 0% 100%, rgba(30, 40, 60, 0.2), transparent 50%);
+  background-attachment: fixed;
+  color: var(--sp-text-1);
+}
+
+html.performance-mode body,
+html.performance-mode [data-theme="dark"] body {
+  background-image: none;
+}
+
+[data-theme="dark"] {
+  --sp-accent: #FF6B1A;
+  --sp-accent-hover: #FF8533;
+  --sp-accent-active: #E85A0A;
+  --sp-accent-soft: rgba(255, 107, 26, 0.14);
+  --sp-accent-soft-hover: rgba(255, 107, 26, 0.22);
+  --sp-accent-border: rgba(255, 140, 60, 0.42);
+  --sp-accent-ink: #FFB07A;
+  --sp-canvas: #0B0D12;
+  --sp-surface-1: #151921;
+  --sp-surface-2: #1B202A;
+  --sp-surface-3: #242A36;
+  --sp-surface-overlay: rgba(21, 25, 33, 0.9);
+  --sp-card: #151921;
+  --sp-pocket: #1B202A;
+  --sp-pocket-border: rgba(255, 255, 255, 0.1);
+  --sp-glass-bg: rgba(18, 22, 30, 0.52);
+  --sp-glass-bg-strong: rgba(21, 25, 33, 0.76);
+  --sp-glass-border: rgba(255, 255, 255, 0.12);
+  --sp-glass-blur: blur(30px) saturate(150%);
+  --sp-glass-blur-strong: blur(42px) saturate(165%);
+  --sp-text-1: #F1F5F9;
+  --sp-text-2: #CBD5E1;
+  --sp-text-3: #94A3B8;
+  --sp-text-muted: #94A3B8;
+  --sp-text-primary: #F1F5F9;
+  --sp-text-secondary: #CBD5E1;
+  --sp-border-1: rgba(255, 255, 255, 0.09);
+  --sp-border-2: rgba(255, 255, 255, 0.14);
+  --sp-border-focus: #FF6B1A;
+  --sp-success: #34D399;
+  --sp-success-soft: rgba(16, 185, 129, 0.14);
+  --sp-success-border: rgba(52, 211, 153, 0.32);
+  --sp-success-ink: #6EE7B7;
+  --sp-warning: #FBBF24;
+  --sp-warning-soft: rgba(245, 158, 11, 0.14);
+  --sp-warning-border: rgba(251, 191, 36, 0.32);
+  --sp-warning-ink: #FCD34D;
+  --sp-danger: #F87171;
+  --sp-danger-soft: rgba(239, 68, 68, 0.14);
+  --sp-danger-border: rgba(248, 113, 113, 0.32);
+  --sp-danger-ink: #FCA5A5;
+  --sp-info: #60A5FA;
+  --sp-info-soft: rgba(59, 130, 246, 0.14);
+  --sp-info-border: rgba(96, 165, 250, 0.32);
+  --sp-info-ink: #93C5FD;
+  --sp-brand: #FF6B1A;
+  --sp-brand-hover: #FF8533;
+  --sp-brand-deep: #FFB07A;
+  --sp-brand-soft: rgba(255, 107, 26, 0.14);
+  --sp-brand-tint: rgba(255, 107, 26, 0.08);
+  --sp-brand-border: rgba(255, 140, 60, 0.4);
+  --sp-brand-frame: rgba(255, 107, 26, 0.35);
+  --sp-emerald: #34D399;
+  --sp-emerald-deep: #6EE7B7;
+  --sp-emerald-tint: rgba(16, 185, 129, 0.14);
+  --sp-amber: #FBBF24;
+  --sp-amber-deep: #FCD34D;
+  --sp-amber-tint: rgba(245, 158, 11, 0.14);
+  --sp-amber-border: rgba(251, 191, 36, 0.32);
+  --sp-crimson: #F87171;
+  --sp-crimson-deep: #FCA5A5;
+  --sp-crimson-tint: rgba(239, 68, 68, 0.14);
+  --sp-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --sp-shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.25);
+  --sp-shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --sp-shadow-lg: 0 20px 48px -12px rgba(0, 0, 0, 0.55), 0 8px 20px rgba(0, 0, 0, 0.35);
+  --sp-shadow-card: 0 4px 20px -4px rgba(0, 0, 0, 0.4), 0 1px 4px rgba(0, 0, 0, 0.25);
+  --sp-shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.4);
+  --sp-shadow-orange: 0 4px 18px -4px rgba(255, 107, 26, 0.28);
+  --sp-focus-ring: 0 0 0 3px rgba(255, 107, 26, 0.35);
+  --sp-top-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --primary: var(--sp-accent);
+  --primary-dark: var(--sp-accent-active);
+  --primary-light: var(--sp-accent-soft);
+  --bg: var(--sp-canvas);
+  --card: var(--sp-surface-1);
+  --glass-bg: var(--sp-glass-bg);
+  --glass-border: var(--sp-glass-border);
+  --border: var(--sp-border-1);
+  --text: var(--sp-text-1);
+  --text-muted: var(--sp-text-3);
+  --shadow-card: var(--sp-shadow-card);
+  --shadow-lg: var(--sp-shadow-lg);
+  --shadow-sm: var(--sp-shadow-xs);
+  --shadow-md: var(--sp-shadow-sm);
+  --top-highlight: var(--sp-top-highlight);
+  --success: var(--sp-success);
+  --danger: var(--sp-danger);
+  --blue-highlight: var(--sp-info-soft);
+  --blue-highlight-border: var(--sp-info-border);
+  --blue-highlight-text: var(--sp-info-ink);
+  --aqua: var(--sp-surface-2);
+}

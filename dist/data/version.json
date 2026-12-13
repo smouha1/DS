@@ -1,0 +1,10 @@
+{
+  "version": "5.3.0",
+  "build": 218,
+  "updatedAt": "2026-12-12T21:20:00Z",
+  "releaseDate": "2026-12-12",
+  "cacheName": "smouha-pick-shell-v5.3.0-b218",
+  "codename": "Smouha Pick 5.3.0 (Build 218) — Modular Architecture & AST Guardrails",
+  "notes": "Smouha Pick 5.3.0 (Build 218) — Decomposes cycleCountParse.ts into cycleCountParse + cycleCountW2wParse + cycleCountHarFallback, extracts dmartLiveCard.ts from dmartLive.ts, and adds 1,500-line AST module-size guardrail in tools/ast-lint.mjs.",
+  "products": 42852
+}
