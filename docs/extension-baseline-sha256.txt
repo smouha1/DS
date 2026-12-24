@@ -1,0 +1,398 @@
+# DMart Bridge Extension v1.13.1 — Baseline vs. Patched SHA-256 Integrity Report
+
+| Extension File | Baseline SHA-256 (v1.13.1) | Patched SHA-256 | Governance Status |
+|---|---|---|---|
+| `INSTALL.txt` | `e8ce84897306024f743975f8c38657c685c9210a03149f83370c1453ecd8527d` | `e8ce84897306024f743975f8c38657c685c9210a03149f83370c1453ecd8527d` | FROZEN — IDENTICAL (Byte-for-Byte) |
+| `README.md` | `bc16d337089aa10f8b7c5fad401530f9888ea738a7371c92b6410cec3dd1fa1e` | `bc16d337089aa10f8b7c5fad401530f9888ea738a7371c92b6410cec3dd1fa1e` | FROZEN — IDENTICAL (Byte-for-Byte) |
+| `background.js` | `ea69e4e84c863eb5e36b41ff3d95a742cb0b967665e95e12801b180aea304458` | `8f9c6590bd96cb22a14fb67ade421f47fa13106d0787260dfc5d152f75bee259` | APPROVED PATCH (W2W Read-Only / Popup UI) |
+| `content-portal.js` | `e8a6f5f63c4791b8c6b40ef43853bacdf10c8dee2163ffccba8541e3fdbee329` | `e8a6f5f63c4791b8c6b40ef43853bacdf10c8dee2163ffccba8541e3fdbee329` | FROZEN — IDENTICAL (Byte-for-Byte) |
+| `content-smouha.js` | `db4a74c13d63005c8239ed1f7a54682876ec19875a5e940d9e04bb144005ede1` | `236b050d172dcf6592600c548cb72c69819079bf7265813043e0e29cd0b2b93d` | APPROVED PATCH (W2W Read-Only / Popup UI) |
+| `icon-128.png` | `52131b9e7a04fcbaa9b0533f86a7ef666f076f0a80af6124e19a5b80002d4485` | `52131b9e7a04fcbaa9b0533f86a7ef666f076f0a80af6124e19a5b80002d4485` | FROZEN — IDENTICAL (Byte-for-Byte) |
+| `icon-16.png` | `8b18c7b4a43ebc0a6878ea8e8a7edc5f64b9b52a4313dd6d8e295b6a7add907d` | `8b18c7b4a43ebc0a6878ea8e8a7edc5f64b9b52a4313dd6d8e295b6a7add907d` | FROZEN — IDENTICAL (Byte-for-Byte) |
+| `icon-48.png` | `e5dfbcc2a9b80650d669d780a0a2c8306892071209333488fed7b1165058a135` | `e5dfbcc2a9b80650d669d780a0a2c8306892071209333488fed7b1165058a135` | FROZEN — IDENTICAL (Byte-for-Byte) |
+| `manifest.json` | `5bddea29b8aa3725909edb813cfc9b5634df2c14b143d2b00200296c11dd7f1a` | `5bddea29b8aa3725909edb813cfc9b5634df2c14b143d2b00200296c11dd7f1a` | FROZEN — IDENTICAL (Byte-for-Byte) |
+| `offscreen.html` | `a563f46d62d75a98d57a3697bcbe84b477f5e84200624dae28e435ca1e4091ab` | `a563f46d62d75a98d57a3697bcbe84b477f5e84200624dae28e435ca1e4091ab` | FROZEN — IDENTICAL (Byte-for-Byte) |
+| `offscreen.js` | `a38846043c80d9a6500b01db0d9665604fceb46e987d452d9f294218baf6321f` | `a38846043c80d9a6500b01db0d9665604fceb46e987d452d9f294218baf6321f` | FROZEN — IDENTICAL (Byte-for-Byte) |
+| `popup.html` | `34a609120dfa9d4017c3abc433018e41903998d9679ea985defa9293efdbad69` | `c7cd1de0838e5fcf54bca6d2e2323da6bb8768d109656c61b6a9213a4f910a0d` | APPROVED PATCH (W2W Read-Only / Popup UI) |
+| `popup.js` | `dd32cf7b922459eded50b5bd62c66cfb758128ba2032228a69f62546a9ba2d52` | `dd32cf7b922459eded50b5bd62c66cfb758128ba2032228a69f62546a9ba2d52` | FROZEN — IDENTICAL (Byte-for-Byte) |
+| `warehouses.json` | `79eb6e79fc96cb7b3ff3930fb412bac98b2ad8b774254df40369348593b41051` | `79eb6e79fc96cb7b3ff3930fb412bac98b2ad8b774254df40369348593b41051` | FROZEN — IDENTICAL (Byte-for-Byte) |
+
+## Focused Unified Diff — `content-smouha.js` (Additive W2W Forwarding Only)
+```diff
+--- /tmp/ref_ext_v1131/content-smouha.js	2026-11-29 08:56:10.000000000 +0000
++++ /tmp/ext_v1131_patched/content-smouha.js	2026-11-30 11:05:21.661671986 +0000
+@@ -121,7 +121,9 @@
+           responseType === 'SMOUHA_PICK_DMART_RESPONSE' ||
+           responseType === 'SMOUHA_PICK_DMART_MOVEMENTS_RESPONSE' ||
+           responseType === 'SMOUHA_PICK_CYCLE_LIST_RESPONSE' ||
+-          responseType === 'SMOUHA_PICK_CYCLE_KPI_RESPONSE'
++          responseType === 'SMOUHA_PICK_CYCLE_KPI_RESPONSE' ||
++          responseType === 'SMOUHA_PICK_W2W_LIST_RESPONSE' ||
++          responseType === 'SMOUHA_PICK_W2W_DETAIL_RESPONSE'
+         ) {
+           out = response || {
+             type: responseType,
+@@ -273,6 +275,37 @@
+         requestId
+       );
+       return;
++    }
++    if (data.type === 'SMOUHA_PICK_W2W_LIST') {
++      relayToBackground(
++        {
++          type: 'SMOUHA_PICK_W2W_LIST',
++          requestId: requestId,
++          warehouseId: data.warehouseId,
++          page: data.page || 1,
++          perPage: data.perPage || 5,
++          force: !!data.force,
++          includeDetails: data.includeDetails !== false
++        },
++        'SMOUHA_PICK_W2W_LIST_RESPONSE',
++        requestId
++      );
++      return;
++    }
++    if (data.type === 'SMOUHA_PICK_W2W_DETAIL') {
++      relayToBackground(
++        {
++          type: 'SMOUHA_PICK_W2W_DETAIL',
++          requestId: requestId,
++          warehouseId: data.warehouseId,
++          taskId: data.taskId,
++          discrepancyType: data.discrepancyType || null,
++          force: !!data.force
++        },
++        'SMOUHA_PICK_W2W_DETAIL_RESPONSE',
++        requestId
++      );
++      return;
+     }
+   }
+```
+
+## Focused Unified Diff — `background.js` (Additive W2W Read-Only GET Handlers Only)
+```diff
+--- /tmp/ref_ext_v1131/background.js	2026-11-29 10:17:48.000000000 +0000
++++ /tmp/ext_v1131_patched/background.js	2026-11-30 11:05:21.664671986 +0000
+@@ -2596,6 +2596,270 @@
+   }
+ }
+ 
++
++/* --------------------------------------------------------------------------
++   Wall-to-Wall (cycle-count-w2w) Read-Only BFF Proxy (HAR-Verified GET Routes)
++   Note: /jobs/{jobId} is intentionally excluded (verified HTTP 404 in HAR).
++   -------------------------------------------------------------------------- */
++
++function buildW2WListUrl(warehouseId, page, perPage) {
++  const p = Math.max(1, Number(page) || 1);
++  const pp = Math.max(1, Math.min(50, Number(perPage) || 5));
++  return `${BFF_ORIGIN}/v3/entity/${ENTITY}/warehouse/${encodeURIComponent(String(warehouseId))}/cycle-count-w2w/list?page=${p}&per_page=${pp}`;
++}
++
++function buildW2WSkuListUrl(warehouseId, taskId, page, perPage, discrepancyType) {
++  const p = Math.max(1, Number(page) || 1);
++  const pp = Math.max(1, Math.min(50, Number(perPage) || 10));
++  let url = `${BFF_ORIGIN}/v3/entity/${ENTITY}/warehouse/${encodeURIComponent(String(warehouseId))}/cycle-count-w2w/${encodeURIComponent(String(taskId))}/sku/list?page=${p}&per_page=${pp}`;
++  if (discrepancyType === 'location_level' || discrepancyType === 'total_stock') {
++    url += `&discrepancy_type=${encodeURIComponent(discrepancyType)}`;
++  }
++  return url;
++}
++
++function buildW2WLocationsListUrl(warehouseId, taskId, page, perPage) {
++  const p = Math.max(1, Number(page) || 1);
++  const pp = Math.max(1, Math.min(50, Number(perPage) || 10));
++  return `${BFF_ORIGIN}/v3/entity/${ENTITY}/warehouse/${encodeURIComponent(String(warehouseId))}/cycle-count-w2w/${encodeURIComponent(String(taskId))}/locations/list?page=${p}&per_page=${pp}`;
++}
++
++function buildW2WRecountsListUrl(warehouseId, taskId, page, perPage) {
++  const p = Math.max(1, Number(page) || 1);
++  const pp = Math.max(1, Math.min(50, Number(perPage) || 10));
++  return `${BFF_ORIGIN}/v3/entity/${ENTITY}/warehouse/${encodeURIComponent(String(warehouseId))}/cycle-count-w2w/${encodeURIComponent(String(taskId))}/recounts/list?page=${p}&per_page=${pp}`;
++}
++
++async function bffFetchW2WWithRetry(url, reasonTag) {
++  let { auth, cookieHeader } = await ensureAuthenticatedSession(reasonTag);
++  if (!auth) {
++    return { ok: false, code: 'AUTH_REQUIRED', status: 401 };
++  }
++  let res = await bffFetchCycle(url, auth, cookieHeader);
++  if (!res.ok && res.code === 'AUTH_REQUIRED') {
++    await sessionManager.invalidate('expired');
++    await tryRefreshSession(reasonTag + '_401');
++    auth = sessionManager.getAuthHeader();
++    cookieHeader = sessionManager.getCookieHeader();
++    if (auth) res = await bffFetchCycle(url, auth, cookieHeader);
++  }
++  return res;
++}
++
++async function fetchAllW2WPages(urlBuilder, perPageDefault, reasonTag) {
++  const firstRes = await bffFetchW2WWithRetry(urlBuilder(1, perPageDefault), reasonTag + '_p1');
++  if (!firstRes.ok) return firstRes;
++  const firstJson = firstRes.json || {};
++  const allItems = Array.isArray(firstJson.items) ? firstJson.items.slice() : [];
++  const pagination = firstJson.pagination || {
++    page: 1,
++    per_page: perPageDefault,
++    total_items: allItems.length,
++    total_pages: 1,
++  };
++  const totalPages = Math.max(1, Math.min(50, Number(pagination.total_pages) || 1));
++  const perPage = Math.max(1, Number(pagination.per_page) || perPageDefault);
++  const pages = [{ page: 1, items: Array.isArray(firstJson.items) ? firstJson.items : [], pagination }];
++
++  if (totalPages > 1) {
++    const remainingPages = [];
++    for (let p = 2; p <= totalPages; p++) remainingPages.push(p);
++    for (let i = 0; i < remainingPages.length; i += 2) {
++      const batch = remainingPages.slice(i, i + 2);
++      const batchResults = await Promise.all(
++        batch.map((p) => bffFetchW2WWithRetry(urlBuilder(p, perPage), `${reasonTag}_p${p}`))
++      );
++      for (let j = 0; j < batchResults.length; j++) {
++        const r = batchResults[j];
++        const pNum = batch[j];
++        if (r && r.ok && r.json) {
++          const pItems = Array.isArray(r.json.items) ? r.json.items : [];
++          allItems.push(...pItems);
++          pages.push({ page: pNum, items: pItems, pagination: r.json.pagination || null });
++        }
++      }
++    }
++  }
++
++  return {
++    ok: true,
++    json: {
++      items: allItems,
++      pagination: {
++        page: 1,
++        per_page: perPage,
++        total_items: Number(pagination.total_items != null ? pagination.total_items : allItems.length),
++        total_pages: totalPages,
++      },
++      pages,
++    },
++  };
++}
++
++async function handleW2WList(payload) {
++  const warehouseId = payload && payload.warehouseId ? String(payload.warehouseId).trim() : '';
++  if (!warehouseId) {
++    return { success: false, error: { code: 'INVALID_REQUEST', message: 'warehouseId is required' } };
++  }
++  const page = Math.max(1, Number(payload && payload.page) || 1);
++  const perPage = Math.max(1, Math.min(50, Number(payload && payload.perPage) || 5));
++  const force = !!(payload && payload.force);
++  const ck = `${warehouseId}::w2w_list::all::${perPage}`;
++
++  if (force) cycleCache.delete(ck);
++  const cached = cycleCache.get(ck);
++  if (!force && cached && Date.now() - cached.at < CYCLE_CACHE_TTL_MS) {
++    await pushLog('info', 'w2w_list_cache_hit', { warehouseId: warehouseId.slice(0, 8), perPage });
++    return { success: true, data: cached.data };
++  }
++  if (!force && cycleInFlight.has(ck)) {
++    return cycleInFlight.get(ck);
++  }
++
++  const job = (async () => {
++    await pushLog('info', 'w2w_list_start', { warehouseId: warehouseId.slice(0, 8), page, perPage });
++    const res = await fetchAllW2WPages(
++      (p, pp) => buildW2WListUrl(warehouseId, p, pp),
++      perPage,
++      'w2w_list'
++    );
++    if (!res.ok) {
++      await pushLog('error', 'w2w_list_failed', { warehouseId: warehouseId.slice(0, 8), code: res.code, status: res.status });
++      return {
++        success: false,
++        error: {
++          code: res.code || 'API_ERROR',
++          message: res.code === 'AUTH_REQUIRED'
++            ? 'Talabat session expired — open portal.talabat.com'
++            : 'Wall-to-Wall list request failed (' + (res.status || res.code) + ')',
++        },
++      };
++    }
++
++    const rawList = res.json || { items: [], pagination: { page: 1, per_page: perPage, total_items: 0, total_pages: 1 } };
++    const data = {
++      warehouseId,
++      page,
++      perPage,
++      provenance: 'live',
++      raw: rawList,
++      list: rawList,
++      items: rawList.items || [],
++      pagination: rawList.pagination,
++      fetchedAt: Date.now(),
++    };
++    cycleCache.set(ck, { at: Date.now(), data });
++    lastSuccessAt = Date.now();
++    await pushLog('info', 'w2w_list_ok', {
++      warehouseId: warehouseId.slice(0, 8),
++      tasks: Array.isArray(rawList.items) ? rawList.items.length : 0,
++    });
++    return { success: true, data };
++  })();
++
++  cycleInFlight.set(ck, job);
++  try {
++    return await job;
++  } finally {
++    cycleInFlight.delete(ck);
++  }
++}
++
++async function handleW2WDetail(payload) {
++  const warehouseId = payload && payload.warehouseId ? String(payload.warehouseId).trim() : '';
++  const taskId = payload && payload.taskId ? String(payload.taskId).trim() : '';
++  if (!warehouseId || !taskId) {
++    return { success: false, error: { code: 'INVALID_REQUEST', message: 'warehouseId and taskId are required' } };
++  }
++  const force = !!(payload && payload.force);
++  const ck = `${warehouseId}::w2w_detail::${taskId}`;
++
++  if (force) cycleCache.delete(ck);
++  const cached = cycleCache.get(ck);
++  if (!force && cached && Date.now() - cached.at < CYCLE_CACHE_TTL_MS) {
++    await pushLog('info', 'w2w_detail_cache_hit', { warehouseId: warehouseId.slice(0, 8), taskId: taskId.slice(0, 8) });
++    return { success: true, data: cached.data };
++  }
++  if (!force && cycleInFlight.has(ck)) {
++    return cycleInFlight.get(ck);
++  }
++
++  const job = (async () => {
++    await pushLog('info', 'w2w_detail_start', { warehouseId: warehouseId.slice(0, 8), taskId: taskId.slice(0, 8) });
++
++    const [skusRes, locationsRes, recountsRes, locLevelRes, totalStockRes] = await Promise.all([
++      fetchAllW2WPages((p, pp) => buildW2WSkuListUrl(warehouseId, taskId, p, pp, null), 10, 'w2w_skus'),
++      fetchAllW2WPages((p, pp) => buildW2WLocationsListUrl(warehouseId, taskId, p, pp), 10, 'w2w_locations'),
++      fetchAllW2WPages((p, pp) => buildW2WRecountsListUrl(warehouseId, taskId, p, pp), 10, 'w2w_recounts'),
++      fetchAllW2WPages((p, pp) => buildW2WSkuListUrl(warehouseId, taskId, p, pp, 'location_level'), 10, 'w2w_skus_loc_lvl'),
++      fetchAllW2WPages((p, pp) => buildW2WSkuListUrl(warehouseId, taskId, p, pp, 'total_stock'), 10, 'w2w_skus_tot_stk'),
++    ]);
++
++    if (!skusRes.ok && !locationsRes.ok && !recountsRes.ok) {
++      const primaryErr = !skusRes.ok ? skusRes : (!locationsRes.ok ? locationsRes : recountsRes);
++      await pushLog('error', 'w2w_detail_failed', {
++        warehouseId: warehouseId.slice(0, 8),
++        taskId: taskId.slice(0, 8),
++        code: primaryErr.code,
++        status: primaryErr.status,
++      });
++      return {
++        success: false,
++        error: {
++          code: primaryErr.code || 'API_ERROR',
++          message: primaryErr.code === 'AUTH_REQUIRED'
++            ? 'Talabat session expired — open portal.talabat.com'
++            : 'Wall-to-Wall detail request failed (' + (primaryErr.status || primaryErr.code) + ')',
++        },
++      };
++    }
++
++    const skusPayload = skusRes.ok ? skusRes.json : { items: [], pagination: { page: 1, per_page: 10, total_items: 0, total_pages: 0 } };
++    const locationsPayload = locationsRes.ok ? locationsRes.json : { items: [], pagination: { page: 1, per_page: 10, total_items: 0, total_pages: 0 } };
++    const recountsPayload = recountsRes.ok ? recountsRes.json : { items: [], pagination: { page: 1, per_page: 10, total_items: 0, total_pages: 0 } };
++    const filterPayloads = {
++      all: skusPayload,
++      location_level: locLevelRes.ok ? locLevelRes.json : { items: [], pagination: { page: 1, per_page: 10, total_items: 0, total_pages: 0 } },
++      total_stock: totalStockRes.ok ? totalStockRes.json : { items: [], pagination: { page: 1, per_page: 10, total_items: 0, total_pages: 0 } },
++    };
++
++    const data = {
++      warehouseId,
++      taskId,
++      provenance: 'live',
++      skus: skusPayload,
++      locations: locationsPayload,
++      recounts: recountsPayload,
++      filters: filterPayloads,
++      raw: {
++        skus: skusPayload,
++        locations: locationsPayload,
++        recounts: recountsPayload,
++        filters: filterPayloads,
++      },
++      fetchedAt: Date.now(),
++    };
++
++    cycleCache.set(ck, { at: Date.now(), data });
++    lastSuccessAt = Date.now();
++    await pushLog('info', 'w2w_detail_ok', {
++      warehouseId: warehouseId.slice(0, 8),
++      taskId: taskId.slice(0, 8),
++      skus: Array.isArray(skusPayload.items) ? skusPayload.items.length : 0,
++      locations: Array.isArray(locationsPayload.items) ? locationsPayload.items.length : 0,
++      recounts: Array.isArray(recountsPayload.items) ? recountsPayload.items.length : 0,
++    });
++    return { success: true, data };
++  })();
++
++  cycleInFlight.set(ck, job);
++  try {
++    return await job;
++  } finally {
++    cycleInFlight.delete(ck);
++  }
++}
++
+ async function handleCycleList(payload) {
+   const warehouseId = payload && payload.warehouseId ? String(payload.warehouseId).trim() : '';
+   if (!warehouseId) {
+@@ -3013,6 +3277,48 @@
+         });
+       });
+     return true;
++  }
++
++  if (message.type === 'SMOUHA_PICK_W2W_LIST') {
++    handleW2WList(message)
++      .then((result) => {
++        sendResponse({
++          type: 'SMOUHA_PICK_W2W_LIST_RESPONSE',
++          requestId: message.requestId || null,
++          ...result,
++        });
++      })
++      .catch(async (err) => {
++        await pushLog('error', 'w2w_list_unhandled', { err: String(err && err.message || err) });
++        sendResponse({
++          type: 'SMOUHA_PICK_W2W_LIST_RESPONSE',
++          requestId: message.requestId || null,
++          success: false,
++          error: { code: 'UNKNOWN_ERROR', message: 'Unexpected W2W list bridge error' },
++        });
++      });
++    return true;
++  }
++
++  if (message.type === 'SMOUHA_PICK_W2W_DETAIL') {
++    handleW2WDetail(message)
++      .then((result) => {
++        sendResponse({
++          type: 'SMOUHA_PICK_W2W_DETAIL_RESPONSE',
++          requestId: message.requestId || null,
++          ...result,
++        });
++      })
++      .catch(async (err) => {
++        await pushLog('error', 'w2w_detail_unhandled', { err: String(err && err.message || err) });
++        sendResponse({
++          type: 'SMOUHA_PICK_W2W_DETAIL_RESPONSE',
++          requestId: message.requestId || null,
++          success: false,
++          error: { code: 'UNKNOWN_ERROR', message: 'Unexpected W2W detail bridge error' },
++        });
++      });
++    return true;
+   }
+ 
+   if (message.type === 'SMOUHA_PICK_DMART_MOVEMENTS') {
+```

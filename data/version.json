@@ -1,0 +1,10 @@
+{
+  "version": "5.3.0",
+  "build": 250,
+  "updatedAt": "2026-12-23T11:18:00+02:00",
+  "releaseDate": "2026-12-23",
+  "cacheName": "smouha-pick-shell-v5.3.0-b250",
+  "codename": "Smouha Pick 5.3.0 (Build 250) — Deep Audit Cleanup, Timeout & Scanner Guard",
+  "notes": "Smouha Pick 5.3.0 (Build 249) — Polishes the top header and search bar into a cohesive floating glass double-deck with Smouha Team height-locked alongside the search bar, soft focus ring, ghost inline controls, and pill result counter.",
+  "products": 43421
+}

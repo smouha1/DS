@@ -1,0 +1,534 @@
+/* Smouha Pick — DMart Live Effects, Responsive & Keyframes (src/styles/dmart-live-effects.css) */
+
+.dmart-live-card.is-adjusting-skeleton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.15) 20%,
+    rgba(255, 247, 237, 0.82) 48%,
+    rgba(255, 255, 255, 0.15) 76%
+  );
+  background-size: 220% 100%;
+  animation: dmartLiveSkeletonSweep 1.15s linear infinite;
+  pointer-events: all;
+  backdrop-filter: blur(1.5px);
+}
+
+[data-theme="dark"] .dmart-live-card.is-adjusting-skeleton::before {
+  background: linear-gradient(
+    110deg,
+    rgba(17, 24, 39, 0.25) 20%,
+    rgba(30, 41, 59, 0.85) 48%,
+    rgba(17, 24, 39, 0.25) 76%
+  );
+  background-size: 220% 100%;
+}
+
+.dmart-live-adj-flight-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: var(--sp-card);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+  pointer-events: none;
+}
+
+.dmart-live-adj-flight-badge.is-inc {
+  border: 1.5px solid var(--sp-emerald);
+  color: var(--sp-emerald-deep);
+  background: var(--sp-emerald-tint);
+}
+
+.dmart-live-adj-flight-badge.is-dec {
+  border: 1.5px solid var(--sp-crimson);
+  color: var(--sp-crimson-deep);
+  background: var(--sp-crimson-tint);
+}
+
+.dmart-live-card.dmart-card-celebrate-inc {
+  animation: dmartCelebrateCardInc 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dmart-live-card.dmart-card-celebrate-dec {
+  animation: dmartCelebrateCardDec 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dmart-live-delta-floater {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 20;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--sp-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  pointer-events: none;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+  animation: dmartDeltaFloatUp 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dmart-live-delta-floater.is-inc {
+  background: var(--sp-emerald);
+  color: #FFFFFF;
+}
+
+.dmart-live-delta-floater.is-dec {
+  background: var(--sp-crimson);
+  color: #FFFFFF;
+}
+
+.recent-rail-sku,
+.dmart-live-v3 .dmart-live-available {
+  font-family: var(--sp-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+.dmart-live-v3 .dmart-live-reserved,
+.dmart-live-v3 .dmart-live-price {
+  font-family: var(--sp-font-mono);
+  letter-spacing: -0.015em;
+}
+
+.dmart-live-v3 .dmart-live-value {
+  font-family: var(--sp-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+[data-theme="dark"] body.dmart-modal-open {
+  overflow: hidden;
+}
+
+.dmart-source-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255,90,31,.92);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.18);
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-theme="dark"] .dmart-source-badge {
+  background: rgba(255,110,50,.95);
+}
+
+[data-theme="dark"] [data-theme="dark"] .dmart-adjust-panel.is-bridge-offline .dmart-adjust-title-hint {
+  opacity: 0.72;
+  color: var(--sp-warning);
+}
+
+.dmart-adjust-panel.is-bridge-online .dmart-adjust-title-hint {
+  opacity: 1;
+  color: var(--sp-info);
+}
+
+[data-theme="dark"] .dmart-live-card.dmart-live-v2 {
+  background: var(--sp-surface-1);
+  border-color: var(--sp-border-1);
+  box-shadow: var(--sp-shadow-card);
+}
+
+.dmart-live-card.dmart-live-v3:not(.is-adjusting-skeleton)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, transparent, var(--sp-brand), transparent);
+  opacity: 0.7;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dmart-live-card .dmart-live-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0 12px;
+  margin: 0;
+  border-bottom: 1px solid var(--sp-border-1);
+}
+
+.dmart-live-card .dmart-live-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sp-brand);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.dmart-live-head-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148,163,184,0.25);
+}
+
+.dmart-live-card .dmart-live-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  margin: 0;
+  border-radius: 16px;
+  background: var(--sp-surface-2);
+  border: 1px solid var(--sp-border-1);
+  box-shadow: none;
+}
+
+.dmart-live-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.dmart-live-hero .dmart-live-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sp-text-3);
+}
+
+.dmart-live-hero-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sp-text-2);
+  background: var(--sp-surface-1);
+  border: 1px solid var(--sp-border-1);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.dmart-live-hero .dmart-live-available {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--sp-success);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+[data-theme="dark"] .dmart-live-hero .dmart-live-available {
+  color: var(--sp-success);
+}
+
+.dmart-live-secondary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dmart-live-sec {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--sp-surface-2);
+  border: 1px solid var(--sp-border-1);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .dmart-live-sec {
+  background: var(--sp-surface-2);
+  border-color: var(--sp-border-1);
+}
+
+.dmart-live-sec .dmart-live-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sp-text-3);
+}
+
+.dmart-live-sec .dmart-live-value {
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--sp-text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+a.dmart-check-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--sp-brand);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  border: none;
+  box-shadow: var(--sp-shadow-orange);
+  text-decoration: none;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.dmart-check-btn:hover,
+.dmart-check-btn-inline:hover {
+  background: var(--sp-brand-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px -4px rgba(255, 92, 0, 0.35);
+}
+
+.product-recent-head.recent-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--sp-border-1);
+}
+
+[data-theme="dark"] .panel-item {
+  background: var(--sp-surface-2);
+  border-color: var(--sp-border-1);
+}
+
+[data-theme="dark"] .panel-item:hover {
+  background: var(--sp-surface-3);
+}
+
+
+.panel-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--sp-accent-soft);
+  border: 1px solid rgba(255, 90, 0, 0.25);
+  color: var(--sp-accent-ink);
+  font-family: var(--sp-font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.panel-fav-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  margin-left: 4px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--sp-border-1);
+  background: var(--sp-surface-1);
+  color: var(--sp-text-3);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.panel-fav-remove:hover {
+  background: #FEF2F2;
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #DC2626;
+}
+
+@media (max-width:600px) {
+  .panels-row {
+    margin-top: 14px;
+    gap: 12px;
+  }
+}
+
+@media (max-width:720px) {
+  .panels-row .panel .panel-list {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height .28s ease, opacity .2s ease, padding .2s ease;
+  }
+
+  .panels-row .panel.is-open .panel-list {
+    max-height: min(70vh, 560px);
+    opacity: 1;
+    overflow: auto;
+    pointer-events: auto;
+  }
+
+  .panels-row .panel:not(.is-open) .panel-list:empty {
+    pointer-events: auto;
+  }
+
+  .panels-row .panel .panel-header::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid var(--text-muted);
+    border-bottom: 2px solid var(--text-muted);
+    transform: rotate(45deg);
+    margin-left: auto;
+    transition: transform .2s ease;
+    opacity: .7;
+  }
+
+  .panels-row .panel.is-open .panel-header::after {
+    transform: rotate(-135deg);
+    margin-top: 4px;
+  }
+
+  .panels-row {
+    grid-template-columns: 1fr;
+  }
+
+  .dmart-live-title {
+    font-size: 11px;
+    margin-bottom: 4px;
+  }
+}
+
+@media (max-width: 720px) {
+  .dmart-live-card {
+    order: 2;
+  }
+}
+
+@media (hover:hover) and (pointer:fine) {
+  .dmart-check-btn:hover {
+    border-color: var(--primary);
+  }
+}
+
+@media (min-width: 721px) {
+  html.recent-beside-barcode .panels-row .panel:first-child {
+    display: none;
+  }
+
+  html.recent-beside-barcode .panels-row {
+    grid-template-columns: 1fr;
+  }
+
+  html.recent-beside-barcode .recent-rail-list {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    flex: 1 1 auto;
+    max-height: 100%;
+    gap: 10px;
+    padding: 0;
+  }
+
+  .dmart-live-card,
+  .dmart-live-card.dmart-live-v3 {
+    width: 100%;
+    min-height: 410px;
+  }
+
+  .panels-row .panel-list {
+    max-height: 390px;
+  }
+}
+
+@media (max-width:899px) {
+  .dmart-adjust-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .dmart-adjust-panel:not([hidden]) {
+    display: block;
+    margin-top: 8px;
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.55);
+  }
+
+  .dmart-adjust-row {
+    gap: 8px;
+  }
+
+  .dmart-adjust-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .dmart-adjust-qty {
+    min-height: 44px;
+  }
+}
+
+@keyframes dmartLiveSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes dmartLiveSkeletonSweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -20% 0; }
+}
+
+@keyframes dmartCelebrateCardInc {
+  0% { border-color: #10B981; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 0 28px rgba(16, 185, 129, 0.35); transform: scale(1.015); }
+  45% { border-color: #059669; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0), 0 12px 28px -6px rgba(16, 185, 129, 0.25); transform: scale(1); }
+  100% { border-color: var(--sp-border-1); box-shadow: var(--sp-shadow-card); transform: none; }
+}
+
+@keyframes dmartCelebrateCardDec {
+  0% { border-color: #EF4444; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55), 0 0 28px rgba(239, 68, 68, 0.35); transform: scale(0.988); }
+  45% { border-color: #DC2626; box-shadow: 0 0 0 6px rgba(239, 68, 68, 0), 0 12px 28px -6px rgba(239, 68, 68, 0.25); transform: scale(1); }
+  100% { border-color: var(--sp-border-1); box-shadow: var(--sp-shadow-card); transform: none; }
+}
+
+@keyframes dmartDeltaFloatUp {
+  0% { opacity: 0; transform: translateY(10px) scale(0.85); }
+  20% { opacity: 1; transform: translateY(0) scale(1.04); }
+  75% { opacity: 1; transform: translateY(-4px) scale(1); }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.94); }
+}
+
+.panel-item:focus-visible {
+  outline: 2px solid var(--sp-accent);
+  outline-offset: 2px;
+}

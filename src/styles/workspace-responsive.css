@@ -1,0 +1,454 @@
+/* Smouha Pick — Workspace Responsive & Keyframes (src/styles/workspace-responsive.css) */
+
+@media (max-width:768px) {
+  .product-image-wrap {
+    max-width: 144px;
+    margin: 0 auto;
+  }
+
+  .product-details-row {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .barcodes-section {
+    padding: 0;
+    gap: 6px;
+  }
+
+  .barcode-block {
+    padding: 4px;
+  }
+
+  .barcode-128-wrap {
+    width: 70%;
+  }
+
+  .product-name {
+    font-size: 16px;
+  }
+}
+
+@media (hover:none), (pointer:coarse) {
+  .product-hover-preview {
+    display: none;
+  }
+}
+
+@media (hover:hover) and (pointer:fine) {
+  .product-card {
+    transition: box-shadow 160ms ease,border-color 160ms ease;
+  }
+
+  .product-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--sp-border-1);
+  }
+
+  .product-card:hover .product-image-wrap img {
+    transform: scale(1.03);
+  }
+
+  .product-image-wrap img {
+    transition: transform 180ms ease;
+  }
+}
+
+@media (max-width:720px) {
+  .barcodes-section {
+    padding: 0;
+  }
+
+  .product-details-row {
+    padding: 10px 10px 8px;
+  }
+
+  .barcode-block-128 .barcode-128-wrap:not(.is-qr) {
+    max-width: 100%;
+  }
+
+  .barcode-format-switch {
+    min-width: 42px;
+    height: 32px;
+    font-size: 11px;
+    top: 2px;
+    right: 2px;
+  }
+
+  .barcode-format-switch.is-floating,
+  #barcodeFormatSwitch.is-floating {
+    min-width: 52px;
+    height: 44px;
+    right: 10px;
+    bottom: 88px;
+    font-size: 13px;
+  }
+
+  .product-recent-col,
+  .product-card .product-recent-col {
+    order: 4;
+  }
+
+  html.recent-beside-barcode .product-recent-col {
+    display: flex;
+    flex: 1 1 100%;
+    max-width: 100%;
+    max-height: 200px;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    padding-left: 0;
+    padding-top: 8px;
+  }
+
+  #resultArea {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+@media (min-width:721px) {
+  .barcode-block-128 .barcode-number-value {
+    font-size: 12px;
+  }
+
+  .barcode-block-128 .barcode-number-label {
+    font-size: 11px;
+  }
+
+  html.recent-beside-barcode .product-recent-list {
+    max-height: 100%;
+  }
+
+  html.recent-beside-barcode .product-recent-col {
+    display: flex;
+    flex: 0 0 230px;
+    width: 230px;
+    min-width: 184px;
+    max-width: 253px;
+    max-height: 336px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #resultArea > .product-card {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .product-image-wrap {
+    max-width: 100%;
+    width: min(140px, 100%);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    padding: 8px;
+    margin: 0 auto;
+  }
+
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 10px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .product-card .product-details-row,
+  .product-details-row {
+    justify-content: center;
+    padding: 12px 14px;
+  }
+
+  .product-activity-actions {
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .product-activity-actions .act-btn,
+  #productInfoBtn,
+  #productMovementsBtn,
+  #barcodeFieldDownload {
+    flex: 1 1 auto;
+    min-width: 96px;
+    padding: 0 12px;
+  }
+
+  .product-card .product-top-row,
+  .product-top-row,
+  html.recent-beside-barcode .product-card .product-top-row,
+  html.hide-dmart-live .product-card .product-top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    gap: 10px;
+    padding: 10px 8px 12px;
+    align-items: start;
+  }
+
+  .product-card .product-image-col,
+  .product-image-col,
+  html.recent-beside-barcode .product-image-col,
+  html.hide-dmart-live .product-image-col {
+    grid-column: 1 / 2;
+    grid-row: 1;
+    order: 1;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 2px;
+    gap: 7px;
+  }
+
+  .product-card .product-barcodes-col,
+  .product-barcodes-col,
+  html.recent-beside-barcode .product-barcodes-col {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    order: 2;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 2px;
+  }
+
+  .product-card .product-live-col,
+  .product-live-col {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-top: 2px;
+  }
+
+  html.recent-beside-barcode .product-card .product-recent-col:not([hidden]),
+  .product-card .product-recent-col:not([hidden]) {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    order: 4;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .product-name-under-img,
+  .product-image-col .product-name-under-img {
+    font-size: 12.5px;
+    line-height: 1.34;
+    padding: 0 2px;
+    margin-top: 2px;
+    overflow-wrap: break-word;
+  }
+
+  .product-fav-pill {
+    max-width: 100%;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .barcode-block.barcode-block-128,
+  .barcode-block-128 {
+    width: 100%;
+    max-width: 100%;
+    gap: 7px;
+    align-items: center;
+  }
+
+  .barcode-128-wrap.is-qr,
+  .barcode-block-128 .barcode-128-wrap.is-qr {
+    width: min(140px, 100%);
+    height: auto;
+    min-width: 110px;
+    min-height: 110px;
+    aspect-ratio: 1 / 1;
+    padding: 8px;
+    margin: 0 auto;
+  }
+
+  .barcode-numbers-list .barcode-number-item,
+  .barcode-numbers-list .barcode-number-item.barcode-sku-item,
+  #skuField.barcode-sku-item {
+    min-height: 32px;
+    padding: 4px 8px;
+    gap: 5px;
+  }
+
+  .barcode-numbers-list .barcode-number-value,
+  .barcode-numbers-list .barcode-sku-item .barcode-number-value,
+  #skuField .barcode-number-value {
+    font-size: 11.5px;
+  }
+
+  .barcode-numbers-list .barcode-number-label,
+  .barcode-numbers-list .barcode-sku-item .barcode-number-label,
+  #skuField .barcode-number-label {
+    font-size: 11px;
+  }
+
+  .barcode-slot-index {
+    font-size: 9.5px;
+    padding: 1px 4px;
+  }
+
+  .barcode-block-128.is-qr-mode .barcode-numbers-list {
+    width: var(--bc-track-width, min(140px, 100%));
+  }
+
+  .barcode-block-128.is-qr-mode .barcode-numbers-list .barcode-number-item,
+  .barcode-block-128.is-qr-mode #skuField.barcode-sku-item {
+    padding: 4px 7px;
+    min-height: 31px;
+    gap: 4px;
+  }
+
+  .barcode-block-128.is-qr-mode .barcode-numbers-list .barcode-number-value,
+  .barcode-block-128.is-qr-mode #skuField .barcode-number-value {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+
+  .barcode-block-128.is-qr-mode .barcode-numbers-list .barcode-number-label,
+  .barcode-block-128.is-qr-mode #skuField .barcode-number-label {
+    font-size: 10px;
+  }
+
+  .product-recent-col {
+    order: 4;
+    flex: 1 1 100%;
+  }
+}
+
+@media (min-width: 721px) {
+  .product-card .product-top-row,
+  .product-top-row {
+    display: grid;
+    grid-template-columns: minmax(254px, 266px) minmax(175px, 1fr) minmax(205px, 1.1fr);
+    gap: clamp(12px, 1.4vw, 18px);
+    padding: clamp(14px, 1.5vw, 18px);
+    align-items: stretch;
+  }
+
+  html.recent-beside-barcode .product-card .product-top-row,
+  html.recent-beside-barcode .product-top-row {
+    grid-template-columns: minmax(254px, 266px) minmax(155px, 0.95fr) minmax(180px, 1.05fr) minmax(274px, 286px);
+  }
+
+  html.hide-dmart-live .product-card .product-top-row,
+  html.hide-dmart-live .product-top-row {
+    grid-template-columns: minmax(220px, 1fr) minmax(240px, 1.15fr);
+  }
+
+  html.hide-dmart-live.recent-beside-barcode .product-card .product-top-row,
+  html.hide-dmart-live.recent-beside-barcode .product-top-row {
+    grid-template-columns: minmax(210px, 1fr) minmax(230px, 1.12fr) minmax(220px, 284px);
+  }
+
+  .product-card .product-live-col,
+  .product-live-col {
+    grid-column: auto;
+    grid-row: auto;
+    order: 1;
+    width: 258px;
+    min-width: 254px;
+    max-width: 266px;
+    min-height: 405px;
+  }
+
+  .product-card .product-image-col,
+  .product-image-col {
+    grid-column: auto;
+    grid-row: auto;
+    order: 2;
+  }
+
+  .product-card .product-barcodes-col,
+  .product-barcodes-col {
+    grid-column: auto;
+    grid-row: auto;
+    order: 3;
+  }
+
+  html.recent-beside-barcode .product-card .product-recent-col,
+  html.recent-beside-barcode .product-recent-col {
+    grid-column: auto;
+    grid-row: auto;
+    order: 4;
+    flex: 0 0 276px;
+    width: 276px;
+    min-width: 274px;
+    max-width: 286px;
+    min-height: 405px;
+    max-height: min(68vh, 475px);
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    overflow: hidden;
+    box-sizing: border-box;
+    background: var(--sp-surface-1);
+    border: 1px solid var(--sp-border-1);
+    border-radius: 20px;
+    box-shadow: var(--sp-shadow-card);
+    padding: 12px 10px 12px;
+  }
+
+  html.recent-beside-barcode .product-recent-list {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    flex: 1 1 auto;
+    max-height: 100%;
+  }
+
+  .product-card .dmart-live-card.dmart-live-v3 {
+    width: 100%;
+    min-height: 410px;
+  }
+
+  html.recent-beside-barcode .product-recent-col.recent-rail {
+    flex: 0 0 276px;
+    width: 276px;
+    min-width: 274px;
+    max-width: 286px;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    max-height: min(68vh, 475px);
+    overflow: hidden;
+    box-sizing: border-box;
+    min-height: 405px;
+  }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: scale(.99); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes productCardIn {
+  0% { opacity: 0; transform: translateY(12px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes spProductImgShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -40% 0; }
+}
+
+@keyframes spSkeletonBadgePulse {
+  0% { transform: scale(0.95); opacity: 0.72; }
+  100% { transform: scale(1.04); opacity: 1; }
+}
+
+.prod-shelf-pill:focus-visible,
+.product-fav-pill:focus-visible,
+.product-activity-actions .act-btn:focus-visible,
+.product-recent-list .panel-item.recent-rail-item:focus-visible {
+  outline: 2px solid var(--sp-accent);
+  outline-offset: 2px;
+}
